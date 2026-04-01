@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>Garden Insight · Sovereign Agentic Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04070d;--bg2:#090e1a;
+  --accent:#3dffc0;--accent2:#ff8c42;--purple:#a78bfa;--blue:#60a5fa;--pink:#f472b6;
+  --text:#ccd6f0;--muted:#424f68;
+  --border:rgba(61,255,192,0.14);--surf:rgba(255,255,255,0.025);--glow:0 0 20px rgba(61,255,192,0.28);
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:'DM Mono',monospace;color:var(--text)}
+
+/* ── SLIDE ENGINE ── */
+#deck{position:relative;width:100vw;height:100vh;overflow:hidden}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .5s ease,transform .5s ease;transform:translateY(10px);overflow:hidden}
+.slide.active{opacity:1;pointer-events:all;transform:translateY(0)}
+.dot-grid{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(61,255,192,.08) 1px,transparent 1px);background-size:30px 30px;z-index:0}
+.c-tl,.c-br{position:absolute;width:26px;height:26px;z-index:2;opacity:.35}
+.c-tl{top:18px;left:18px;border-top:1px solid var(--accent);border-left:1px solid var(--accent)}
+.c-br{bottom:18px;right:18px;border-bottom:1px solid var(--accent);border-right:1px solid var(--accent)}
+.inner{position:relative;z-index:1;padding:48px 64px;height:100%;display:flex;flex-direction:column}
+.eyebrow{font-size:10px;color:var(--accent);letter-spacing:.3em;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.eyebrow::before{content:'';width:24px;height:1px;background:var(--accent);display:block}
+.headline{font-family:'Syne',sans-serif;font-weight:800;font-size:60px;line-height:.88;color:#fff;letter-spacing:-.025em}
+.headline em{color:var(--accent);font-style:normal}
+.bar{width:44px;height:3px;background:var(--accent);margin:14px 0;flex-shrink:0}
+.slide-ctr{position:absolute;bottom:22px;right:64px;font-size:10px;color:var(--muted);letter-spacing:.15em;z-index:10}
+#progress{position:fixed;bottom:0;left:0;height:2px;background:var(--accent);transition:width .45s ease;z-index:100}
+#nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:100}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--muted);border:none;cursor:pointer;transition:all .3s;padding:0}
+.nav-dot.on{background:var(--accent);box-shadow:var(--glow)}
+@keyframes scan{0%{top:-2px}100%{top:100%}}
+.scanline{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.scanline::after{content:'';position:absolute;left:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(61,255,192,.07),transparent);animation:scan 10s linear infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.cursor{display:inline-block;width:2px;height:.85em;background:var(--accent);margin-left:3px;vertical-align:text-bottom;animation:blink 1.1s step-end infinite}
+
+/* ── S1 TITLE ── */
+.s1-ghost{position:absolute;right:-50px;top:50%;transform:translateY(-50%);font-family:'Syne',sans-serif;font-weight:800;font-size:220px;color:rgba(61,255,192,.022);line-height:1;pointer-events:none;user-select:none;letter-spacing:-.05em}
+.s1-status{position:absolute;top:48px;right:64px;text-align:right;font-size:10px;line-height:1.9;color:var(--muted);letter-spacing:.12em;z-index:5}
+.s1-status .live{color:var(--accent);font-weight:500}
+.s1-status .live::before{content:'● '}
+.s1-wordmark{font-family:'Syne',sans-serif;font-weight:600;font-size:11px;color:var(--accent);letter-spacing:.28em;text-transform:uppercase;margin-bottom:6px;opacity:.85}
+.s1-product{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:rgba(61,255,192,.6);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.s1-title{font-family:'Syne',sans-serif;font-weight:800;font-size:82px;line-height:.84;color:#fff;letter-spacing:-.035em}
+.s1-sub{font-size:13px;color:var(--muted);margin-top:20px;letter-spacing:.07em}
+.s1-sub span{color:var(--text)}
+.s1-mission{margin-top:14px;border-left:3px solid var(--accent);padding-left:16px;max-width:620px}
+.s1-mission-label{font-size:9px;color:var(--accent);letter-spacing:.25em;text-transform:uppercase;margin-bottom:5px}
+.s1-mission-text{font-size:13px;color:rgba(255,255,255,.75);line-height:1.55;font-family:'Syne',sans-serif;font-weight:600}
+.s1-stats{margin-top:auto;padding-top:18px;border-top:1px solid rgba(255,255,255,.05);display:flex;gap:28px;font-size:10px;color:var(--muted);letter-spacing:.12em;flex-wrap:wrap}
+.s1-stats span{color:var(--text)}
+
+/* ── S2 WHY ── */
+.why-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;flex:1;margin-top:4px}
+.why-card{background:var(--surf);border:1px solid rgba(255,255,255,.05);border-top:3px solid;padding:24px 22px;display:flex;flex-direction:column;gap:12px}
+.why-card.c1{border-top-color:var(--accent)}.why-card.c2{border-top-color:var(--blue)}.why-card.c3{border-top-color:var(--accent2)}
+.why-n{font-family:'Syne',sans-serif;font-weight:800;font-size:34px;line-height:1;opacity:.2}
+.why-card.c1 .why-n{color:var(--accent)}.why-card.c2 .why-n{color:var(--blue)}.why-card.c3 .why-n{color:var(--accent2)}
+.why-head{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:#fff;text-transform:uppercase;letter-spacing:.05em}
+.why-body{font-size:11.5px;color:#6e7f9e;line-height:1.75;flex:1}
+.why-tag{font-size:10px;padding:4px 10px;border:1px solid;display:inline-block;letter-spacing:.1em;text-transform:uppercase;align-self:flex-start}
+.why-card.c1 .why-tag{border-color:var(--border);color:var(--accent)}.why-card.c2 .why-tag{border-color:rgba(96,165,250,.25);color:var(--blue)}.why-card.c3 .why-tag{border-color:rgba(255,140,66,.25);color:var(--accent2)}
+
+/* ── S3 AGENTIC ENTERPRISE ── */
+.ent-wrap{flex:1;display:flex;flex-direction:column;gap:0;margin-top:6px}
+.tier-row{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:start}
+.tier-lbl{font-size:9px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;padding-top:12px;text-align:right;line-height:1.5}
+.tier-lbl em{color:rgba(61,255,192,.45);font-style:normal;display:block;font-size:8px;margin-top:3px;letter-spacing:.1em}
+/* mode badges on principal tier */
+.principal-modes{display:flex;gap:6px;margin-bottom:6px;justify-content:flex-end}
+.mode-badge{font-size:8px;padding:3px 8px;border:1px solid;letter-spacing:.1em;text-transform:uppercase}
+.mode-badge.m-auto{border-color:rgba(167,139,250,.35);color:var(--purple)}
+.mode-badge.m-human{border-color:rgba(96,165,250,.35);color:var(--blue)}
+.mode-badge.m-hybrid{border-color:var(--border);color:var(--accent)}
+.human-tier{display:flex;gap:10px;margin-bottom:9px}
+.human-box{flex:1;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.025);padding:12px 14px;text-align:center}
+.hb-icon{font-size:18px;margin-bottom:5px;opacity:.7}
+.hb-title{font-family:'Syne',sans-serif;font-weight:700;font-size:12px;color:#fff;text-transform:uppercase;letter-spacing:.04em}
+.hb-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.connector{font-size:10px;color:var(--muted);letter-spacing:.15em;padding:3px 0;display:flex;align-items:center;gap:8px}
+.conn-line{flex:1;height:1px;background:rgba(61,255,192,.15)}
+.coord-layer{border:1px solid var(--border);background:rgba(61,255,192,.04);padding:14px 18px;margin-bottom:9px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.coord-item{padding:0 14px;text-align:center;border-right:1px solid rgba(61,255,192,.1)}
+.coord-item:last-child{border-right:none}
+.coord-title{font-family:'Syne',sans-serif;font-weight:700;font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.coord-sub{font-size:10px;color:var(--muted);margin-top:2px}
+/* optional badge on review gate */
+.coord-item .optional-tag{font-size:8px;padding:2px 6px;border:1px solid rgba(255,140,66,.3);color:var(--accent2);letter-spacing:.1em;display:inline-block;margin-top:5px}
+.swarm-tier{display:flex;gap:10px;margin-bottom:7px}
+.swarm-box{flex:1;border:1px solid rgba(167,139,250,.25);background:rgba(167,139,250,.04);padding:12px 12px}
+.swarm-title{font-family:'Syne',sans-serif;font-weight:700;font-size:11px;color:var(--purple);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.swarm-title::before{content:'⬡';font-size:10px;opacity:.6}
+.agents{display:flex;gap:5px;flex-wrap:wrap}
+.agent-node{font-size:9px;padding:3px 7px;border:1px solid rgba(167,139,250,.3);color:rgba(167,139,250,.7);letter-spacing:.1em}
+.vision-tier{display:flex;gap:10px;border:1px dashed rgba(255,140,66,.25);background:rgba(255,140,66,.02);padding:10px 12px;position:relative}
+.vision-tier::before{content:'FUTURE VISION';position:absolute;top:-8px;left:12px;font-size:9px;color:var(--accent2);letter-spacing:.2em;background:var(--bg);padding:0 8px;opacity:.7}
+.vision-box{flex:1;border:1px dashed rgba(255,140,66,.2);padding:9px 10px;text-align:center}
+.vb-title{font-family:'Syne',sans-serif;font-weight:700;font-size:11px;color:var(--accent2);text-transform:uppercase;letter-spacing:.05em}
+.vb-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.autonomous-badge{font-size:9px;padding:2px 7px;background:rgba(255,140,66,.1);color:var(--accent2);border:1px solid rgba(255,140,66,.2);letter-spacing:.08em;margin-top:5px;display:inline-block}
+
+/* ── S4 ARCH DRILL-DOWN ── */
+.drill-shell{flex:1;display:grid;grid-template-columns:176px 1fr;gap:18px;margin-top:4px;min-height:0}
+.drill-nav{display:flex;flex-direction:column;gap:5px}
+.dl-btn{background:transparent;border:1px solid rgba(255,255,255,.06);color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;padding:11px 13px;cursor:pointer;text-align:left;letter-spacing:.05em;transition:all .25s;position:relative}
+.dl-btn::before{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);transition:width .2s}
+.dl-btn:hover{border-color:rgba(61,255,192,.2);color:var(--text)}
+.dl-btn.on{border-color:var(--border);color:var(--accent);background:rgba(61,255,192,.04)}
+.dl-btn.on::before{width:3px}
+.dl-layer-label{font-size:9px;color:var(--muted);letter-spacing:.15em;display:block;margin-top:2px}
+.drill-detail{border:1px solid rgba(255,255,255,.06);background:var(--surf);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.layer-view{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .3s}
+.layer-view.on{opacity:1;pointer-events:all}
+.lv-title{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:var(--accent);text-transform:uppercase;letter-spacing:.12em;margin-bottom:18px;align-self:flex-start}
+.lv-desc{font-size:11px;color:var(--muted);text-align:center;max-width:480px;margin-top:14px;line-height:1.6}
+.flow{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;width:100%}
+.flow-node{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);padding:9px 14px;font-size:11px;color:var(--text);text-align:center;white-space:nowrap}
+.flow-node.hi{border-color:var(--border);color:var(--accent);background:rgba(61,255,192,.05)}
+.flow-node.hi2{border-color:rgba(96,165,250,.3);color:var(--blue);background:rgba(96,165,250,.05)}
+.flow-node.hi3{border-color:rgba(167,139,250,.3);color:var(--purple);background:rgba(167,139,250,.05)}
+.flow-node.hi4{border-color:rgba(255,140,66,.3);color:var(--accent2);background:rgba(255,140,66,.05)}
+.flow-node .fn-sub{font-size:9px;color:var(--muted);display:block;margin-top:2px}
+.flow-arrow{font-size:14px;color:var(--muted);padding:0 5px;flex-shrink:0}
+.intel-split{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:520px}
+.intel-lane{border:1px solid;padding:13px;text-align:center}
+.intel-lane.local{border-color:var(--border)}.intel-lane.cloud{border-color:rgba(255,140,66,.3)}
+.il-pct{font-family:'Syne',sans-serif;font-weight:800;font-size:26px}
+.intel-lane.local .il-pct{color:var(--accent)}.intel-lane.cloud .il-pct{color:var(--accent2)}
+.il-label{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
+.il-models{font-size:10px;color:var(--muted);margin-top:7px;line-height:1.5;border-top:1px solid rgba(255,255,255,.05);padding-top:7px}
+.mem-pipeline{display:flex;flex-direction:column;gap:5px;width:100%;max-width:500px}
+.mem-step{display:flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.06);padding:7px 12px}
+.ms-num{font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:var(--accent);opacity:.4;width:22px;flex-shrink:0}
+.ms-name{font-size:11px;color:var(--text)}.ms-tech{font-size:10px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.roles-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:500px}
+.role-card{border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);padding:16px;text-align:center}
+.role-icon{font-size:26px;margin-bottom:7px;opacity:.7}
+.role-name{font-family:'Syne',sans-serif;font-weight:700;font-size:12px;color:#fff;text-transform:uppercase;letter-spacing:.05em}
+.role-desc{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.5}
+
+/* ── S5 LIFECYCLE ── */
+.cc-bar{border:1px solid var(--border);background:rgba(61,255,192,.035);padding:9px 16px;margin-bottom:10px;display:flex;align-items:center;gap:18px;flex-shrink:0}
+.cc-label{font-size:10px;color:var(--accent);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;border-right:1px solid var(--border);padding-right:18px}
+.cc-fields{display:flex;flex:1;gap:0}
+.cc-field{flex:1;display:flex;flex-direction:column;gap:2px;padding:0 12px;border-left:1px solid rgba(61,255,192,.1)}
+.cc-fn{font-size:8px;color:var(--accent);letter-spacing:.2em;text-transform:uppercase}
+.cc-fv{font-size:9.5px;color:var(--muted)}
+.kb-flow{display:flex;align-items:stretch;gap:0;flex:1;min-height:0}
+.kb-stage{flex:1;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.07);min-width:0}
+.kb-stage+.kb-stage{border-left:none}
+.kb-sh{font-family:'Syne',sans-serif;font-weight:700;font-size:10px;color:#fff;text-transform:uppercase;letter-spacing:.05em;padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.07);text-align:center;white-space:nowrap;line-height:1.3}
+.kb-rb{font-size:8px;padding:3px 6px;text-align:center;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.04)}
+.kb-rb.h{color:var(--blue);background:rgba(96,165,250,.06)}.kb-rb.a{color:var(--purple);background:rgba(167,139,250,.06)}.kb-rb.b{color:var(--accent);background:rgba(61,255,192,.06)}.kb-rb.d{color:var(--accent);background:rgba(61,255,192,.08)}
+.kb-cards{flex:1;padding:7px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.kb-card{font-size:9px;color:var(--muted);padding:4px 6px;border:1px solid rgba(255,255,255,.05);line-height:1.35}
+.kb-gate{width:22px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;padding-top:6px;position:relative}
+.kb-gate-line{width:1px;flex:1;background:rgba(61,255,192,.07)}
+.kb-gate-diamond{width:18px;height:18px;border:1px solid;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;background:var(--bg);margin:4px 0;flex-shrink:0}
+.kb-gate-text{transform:rotate(-45deg);font-size:7px;white-space:nowrap}
+.kb-gate.ga .kb-gate-diamond{border-color:rgba(61,255,192,.45)}.kb-gate.ga .kb-gate-text{color:var(--accent)}
+.kb-gate.gc .kb-gate-diamond{border-color:rgba(255,140,66,.45)}.kb-gate.gc .kb-gate-text{color:var(--accent2)}
+.kb-gate.gh .kb-gate-diamond{border-color:rgba(96,165,250,.45)}.kb-gate.gh .kb-gate-text{color:var(--blue)}
+.kb-gate-lbl{font-size:7px;color:var(--muted);letter-spacing:.08em;writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);margin-top:4px}
+.lc-benefits{display:flex;gap:8px;margin-top:10px;flex-shrink:0}
+.lc-ben{flex:1;padding:8px 10px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.015);font-size:9.5px;color:var(--muted);line-height:1.5}
+.lc-ben strong{color:var(--text);display:block;font-size:10px;margin-bottom:2px}
+
+/* ── S6 GOVERNANCE ── */
+.gov-shell{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:4px;min-height:0}
+.gov-left{display:flex;flex-direction:column;gap:8px}
+.gov-tier{border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);padding:12px 16px}
+.gov-tier-eyebrow{font-size:8px;color:var(--muted);letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px}
+.gov-tier-name{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#fff;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.gov-tier-tags{display:flex;gap:5px;flex-wrap:wrap}
+.gov-tag{font-size:9px;padding:2px 7px;border:1px solid rgba(255,255,255,.08);color:var(--muted)}
+.gov-tier.c{border-left:3px solid var(--accent)}.gov-tier.o{border-left:3px solid var(--blue)}.gov-tier.t{border-left:3px solid var(--purple)}
+.nl-box{border:1px solid var(--border);background:rgba(61,255,192,.03);padding:12px 14px;margin-top:8px}
+.nl-eyebrow{font-size:9px;color:var(--accent);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
+.nl-example{font-size:10.5px;color:var(--text);font-style:italic;line-height:1.6;border-left:2px solid var(--accent);padding-left:10px;margin-bottom:6px}
+.nl-result{font-size:9.5px;color:var(--muted);padding-left:10px;display:flex;gap:6px;align-items:flex-start}
+.nl-result::before{content:'→';color:var(--accent);flex-shrink:0}
+.gov-right{display:flex;flex-direction:column;gap:8px}
+.trace-title{font-family:'Syne',sans-serif;font-weight:700;font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.15em;margin-bottom:6px}
+.trace-chain{display:flex;flex-direction:column;gap:0}
+.trace-row{display:flex;align-items:center;gap:8px}
+.trace-node{border:1px solid rgba(255,255,255,.08);padding:6px 12px;font-size:10.5px;color:var(--text);flex:1;display:flex;align-items:center;justify-content:space-between}
+.trace-node.hi{border-color:var(--border);color:var(--accent);background:rgba(61,255,192,.04)}
+.trace-node.hi2{border-color:rgba(96,165,250,.25);color:var(--blue);background:rgba(96,165,250,.03)}
+.trace-badge{font-size:8px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.trace-arrow{font-size:10px;color:var(--muted);padding:1px 0 1px 14px}
+.ap-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:auto}
+.ap-box{border:1px solid var(--border);background:rgba(61,255,192,.03);padding:9px 10px;text-align:center}
+.ap-title{font-family:'Syne',sans-serif;font-weight:700;font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.ap-desc{font-size:9px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+/* ── S7 TECH RADAR ── */
+.radar-shell{flex:1;display:grid;grid-template-columns:300px 1fr;gap:20px;margin-top:4px;min-height:0}
+.radar-svg-wrap{display:flex;align-items:center;justify-content:center}
+.radar-svg-wrap svg{width:280px;height:280px}
+.tech-landscape{display:flex;flex-direction:column;gap:9px;overflow:hidden;justify-content:center}
+.tl-category{display:flex;gap:10px;align-items:flex-start}
+.tl-cat-label{font-size:9px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase;width:92px;flex-shrink:0;padding-top:4px;text-align:right}
+.tl-tags{display:flex;gap:5px;flex-wrap:wrap}
+.tl-tag{font-size:10px;padding:3px 8px;border:1px solid;white-space:nowrap;letter-spacing:.05em}
+.tl-tag.s{border-color:rgba(61,255,192,.3);color:var(--accent)}.tl-tag.e{border-color:rgba(96,165,250,.25);color:var(--blue)}.tl-tag.i{border-color:rgba(255,255,255,.08);color:var(--muted)}
+.radar-legend{display:flex;gap:14px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.04)}
+.rl-item{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)}
+.rl-dot{width:8px;height:8px;border-radius:50%}
+
+/* ── S8 R&D ── */
+.rd-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;margin-top:4px}
+.rd-card{border:1px solid rgba(255,255,255,.06);background:var(--surf);padding:22px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.rd-card::after{content:'';position:absolute;top:0;right:0;width:70px;height:70px;background:radial-gradient(circle at top right,var(--cg,.05) 0%,transparent 70%)}
+.rd-card.c1{--cg:rgba(61,255,192,.08)}.rd-card.c2{--cg:rgba(96,165,250,.08)}.rd-card.c3{--cg:rgba(167,139,250,.08)}.rd-card.c4{--cg:rgba(255,140,66,.08)}
+.rd-num{font-family:'Syne',sans-serif;font-weight:800;font-size:40px;line-height:1;opacity:.12;color:#fff}
+.rd-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:#fff;text-transform:uppercase;letter-spacing:.04em}
+.rd-desc{font-size:11px;color:#6e7f9e;line-height:1.7;flex:1}
+.rd-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto}
+.rd-tag{font-size:9px;padding:3px 7px;border:1px solid rgba(255,255,255,.08);color:var(--muted);letter-spacing:.08em}
+
+/* ── S9 RESEARCH FLEET ── */
+.fleet-hdr{display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-shrink:0}
+.fleet-stat{border:1px solid;padding:7px 16px;display:flex;flex-direction:column;gap:1px;flex-shrink:0}
+.fleet-stat.fa{border-color:var(--border)}.fleet-stat.fo{border-color:rgba(96,165,250,.22)}.fleet-stat.fq{border-color:rgba(255,255,255,.07)}.fleet-stat.ft{border-color:rgba(167,139,250,.22)}
+.fs-val{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;line-height:1}
+.fleet-stat.fa .fs-val{color:var(--accent)}.fleet-stat.fo .fs-val{color:var(--blue)}.fleet-stat.fq .fs-val{color:var(--muted)}.fleet-stat.ft .fs-val{color:var(--purple)}
+.fs-lbl{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.15em}
+.fleet-tagline{font-size:11px;color:var(--muted);line-height:1.5;border-left:1px solid var(--muted);padding-left:14px;margin-left:4px;flex:1}
+.fleet-tagline em{color:var(--text);font-style:normal}
+
+.fleet-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1;min-height:0}
+.rn{border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02);padding:11px 12px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.rn.ra{border-top:2px solid var(--accent)}.rn.ro{border-top:2px solid var(--blue)}.rn.rq{border-top:2px solid rgba(255,255,255,.1);opacity:.7}
+.rn-status{display:flex;align-items:center;gap:6px;font-size:8px;letter-spacing:.18em;text-transform:uppercase}
+.rn-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.rn.ra .rn-dot{background:var(--accent);box-shadow:0 0 6px rgba(61,255,192,.6)}.rn.ro .rn-dot{background:var(--blue)}.rn.rq .rn-dot{background:var(--muted)}
+.rn.ra .rn-status{color:var(--accent)}.rn.ro .rn-status{color:var(--blue)}.rn.rq .rn-status{color:var(--muted)}
+.rn-title{font-family:'Syne',sans-serif;font-weight:700;font-size:11.5px;color:#fff;line-height:1.2;text-transform:uppercase;letter-spacing:.03em}
+.rn.rq .rn-title{color:var(--muted)}
+.rn-desc{font-size:9px;color:#5a6b84;line-height:1.5;flex:1}
+.rn-domain{font-size:8px;padding:2px 6px;border:1px solid rgba(255,255,255,.07);color:var(--muted);display:inline-block;letter-spacing:.08em;text-transform:uppercase;margin-top:auto;align-self:flex-start}
+.rn.ra .rn-domain{border-color:var(--border);color:rgba(61,255,192,.55)}
+.rn.ro .rn-domain{border-color:rgba(96,165,250,.2);color:rgba(96,165,250,.55)}
+
+.fleet-footer{margin-top:8px;flex-shrink:0;font-size:9.5px;color:var(--muted);padding-top:8px;border-top:1px solid rgba(255,255,255,.04);display:flex;align-items:center;gap:8px}
+.fleet-footer::before{content:'⬡';color:var(--accent);font-size:10px}
+
+/* ── S10 HORIZON ── */
+.horizon-split{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:4px}
+.h-quote{border-left:3px solid var(--accent);padding-left:22px;display:flex;flex-direction:column;justify-content:center}
+.hq-text{font-family:'Syne',sans-serif;font-weight:600;font-size:21px;color:#fff;line-height:1.35;letter-spacing:-.01em}
+.hq-text em{color:var(--accent);font-style:normal}
+.hq-sub{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.7}
+.h-track{display:flex;flex-direction:column;gap:0;justify-content:center}
+.ht-row{display:grid;grid-template-columns:20px 1fr;gap:0 12px;align-items:start}
+.ht-spine{display:flex;flex-direction:column;align-items:center}
+.ht-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.ht-dot.done{background:var(--accent);box-shadow:var(--glow)}.ht-dot.active{background:var(--accent2);box-shadow:0 0 14px rgba(255,140,66,.45)}.ht-dot.next{background:transparent;border:1px solid var(--muted)}
+.ht-vert{width:1px;flex:1;background:rgba(61,255,192,.08);min-height:32px}
+.ht-row:last-child .ht-vert{display:none}
+.ht-content{padding-bottom:18px}
+.ht-when{font-size:9px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:2px}
+.ht-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#fff;text-transform:uppercase;letter-spacing:.04em}
+.ht-desc{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- ══════════════════ 01 TITLE ══════════════════ -->
+<div class="slide" id="s0">
+  <div class="dot-grid"></div><div class="scanline"></div>
+  <div class="c-tl"></div><div class="c-br"></div>
+  <div class="s1-ghost">GI</div>
+
+  <div class="s1-status">
+    NORTH COUNTY, SAN DIEGO, CA<br>
+    <span class="live">OPERATIONAL</span>
+  </div>
+
+  <div class="inner" style="justify-content:flex-end;padding-bottom:54px">
+    <div class="s1-wordmark">Garden Insight, Inc.</div>
+    <div class="s1-product">Sovereign Agentic Intelligence Platform</div>
+    <div class="s1-title">SOVEREIGN<br>INTELLIGENCE<br>INFRASTRUCTURE</div>
+    <div class="s1-sub"><span>Full-stack AI. On-premise. Under control.</span><span class="cursor"></span></div>
+    <div class="s1-mission">
+      <div class="s1-mission-label">Mission</div>
+      <div class="s1-mission-text">Deliver productive, secure, actionable &amp; governable agent-driven and agent-owned teams, organizations and companies.</div>
+    </div>
+    <div class="s1-stats">
+      <div>LOCATION <span>San Diego</span></div>
+      <div>NODES <span>2 Online · More Soon</span></div>
+      <div>VRAM <span>216 GB Non-Cloud</span></div>
+      <div>PROJECTS <span>19 Core · Rapidly Growing</span></div>
+    </div>
+  </div>
+  <div class="slide-ctr">01 / 10</div>
+</div>
+
+<!-- ══════════════════ 02 WHY ══════════════════ -->
+<div class="slide" id="s1">
+  <div class="dot-grid"></div><div class="c-tl"></div><div class="c-br"></div>
+  <div class="inner">
+    <div class="eyebrow">The Foundation</div>
+    <div class="headline">WHY BUILD<br><em>SOVEREIGN AI?</em></div>
+    <div class="bar"></div>
+    <div class="why-cols">
+      <div class="why-card c1"><div class="why-n">01</div><div class="why-head">Data Sovereignty</div><div class="why-body">Sensitive workloads — client data, proprietary models, civic infrastructure — cannot leave the building. Inference at the frontier is a data liability. You need the model next to the data.</div><div class="why-tag">Security First</div></div>
+      <div class="why-card c2"><div class="why-n">02</div><div class="why-head">Economics at Scale</div><div class="why-body">Frontier API costs become prohibitive at inference volume. Owning the compute converts per-token rent into amortized capital. The math compounds. At scale, the lab pays back in months, not years.</div><div class="why-tag">Cost Control</div></div>
+      <div class="why-card c3"><div class="why-n">03</div><div class="why-head">Architectural Ownership</div><div class="why-body">Building entirely on rented intelligence is architectural debt. Sovereign capability means controlling the model, the context, the latency, and the roadmap — not waiting for an API changelog.</div><div class="why-tag">Long-term Leverage</div></div>
+    </div>
+  </div>
+  <div class="slide-ctr">02 / 10</div>
+</div>
+
+<!-- ══════════════════ 03 AGENTIC ENTERPRISE ══════════════════ -->
+<div class="slide" id="s2">
+  <div class="dot-grid"></div><div class="c-tl"></div><div class="c-br"></div>
+  <div class="inner">
+    <div class="eyebrow">Operating Model</div>
+    <div class="headline" style="font-size:48px">THE AGENTIC<br><em>ENTERPRISE</em></div>
+    <div class="bar"></div>
+    <div class="ent-wrap">
+
+      <!-- Principal tier with mode badges -->
+      <div class="tier-row">
+        <div>
+          <div class="tier-lbl">Principals<em>Human · Agentic · Hybrid</em></div>
+          <div class="principal-modes">
+            <div class="mode-badge m-auto">Autonomous</div>
+            <div class="mode-badge m-human">Human-Only</div>
+            <div class="mode-badge m-hybrid">Hybrid</div>
+          </div>
+        </div>
+        <div class="human-tier">
+          <div class="human-box"><div class="hb-icon">◈</div><div class="hb-title">Strategists</div><div class="hb-sub">Vision · Goals · Governance</div></div>
+          <div class="human-box"><div class="hb-icon">◉</div><div class="hb-title">Domain Experts</div><div class="hb-sub">Knowledge · Validation · Review</div></div>
+          <div class="human-box"><div class="hb-icon">◎</div><div class="hb-title">Stakeholders</div><div class="hb-sub">Approval · Oversight · Direction</div></div>
+        </div>
+      </div>
+
+      <div class="connector"><div class="conn-line"></div><span style="white-space:nowrap;font-size:10px;letter-spacing:.15em">INTENT + GOVERNANCE LAYER</span><div class="conn-line"></div></div>
+
+      <div class="tier-row">
+        <div class="tier-lbl">AI<br>Coordination</div>
+        <div class="coord-layer">
+          <div class="coord-item"><div class="coord-title">Orchestration</div><div class="coord-sub">Task routing · Memory · Context assembly</div></div>
+          <div class="coord-item">
+            <div class="coord-title">Human Review Gate</div>
+            <div class="coord-sub">Approve → Execute · Reject → Loop</div>
+            <div class="optional-tag">OPTIONAL</div>
+          </div>
+          <div class="coord-item"><div class="coord-title">Autonomous Exec</div><div class="coord-sub">Defined scope · Self-correct · Report</div></div>
+        </div>
+      </div>
+
+      <div class="connector" style="padding:2px 0"><div class="conn-line" style="background:rgba(167,139,250,.2)"></div><span style="white-space:nowrap;font-size:10px;letter-spacing:.15em;color:var(--purple)">AUTONOMOUS AGENT TIER</span><div class="conn-line" style="background:rgba(167,139,250,.2)"></div></div>
+
+      <div class="tier-row">
+        <div class="tier-lbl">Agent<br>Swarms</div>
+        <div class="swarm-tier">
+          <div class="swarm-box"><div class="swarm-title">Research Swarm</div><div class="agents"><div class="agent-node">AGENT-R1</div><div class="agent-node">AGENT-R2</div><div class="agent-node">AGENT-R3</div></div></div>
+          <div class="swarm-box"><div class="swarm-title">Development Swarm</div><div class="agents"><div class="agent-node">AGENT-D1</div><div class="agent-node">AGENT-D2</div><div class="agent-node">AGENT-D3</div></div></div>
+          <div class="swarm-box"><div class="swarm-title">Operations Swarm</div><div class="agents"><div class="agent-node">AGENT-O1</div><div class="agent-node">AGENT-O2</div><div class="agent-node">AGENT-O3</div></div></div>
+        </div>
+      </div>
+
+      <div class="tier-row" style="margin-top:5px">
+        <div class="tier-lbl" style="font-size:8px;color:rgba(255,140,66,.5)">Vision<br>Horizon</div>
+        <div class="vision-tier">
+          <div class="vision-box"><div class="vb-title">Agentic Sub-Org: R&amp;D</div><div class="vb-sub">Own goals · Own tools</div><div class="autonomous-badge">AUTONOMOUS</div></div>
+          <div class="vision-box"><div class="vb-title">Agentic Sub-Org: Ops</div><div class="vb-sub">Own budget · Own roadmap</div><div class="autonomous-badge">AUTONOMOUS</div></div>
+          <div class="vision-box"><div class="vb-title">Agentic Sub-Org: Civic</div><div class="vb-sub">Public benefit mission</div><div class="autonomous-badge">AUTONOMOUS</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-ctr">03 / 10</div>
+</div>
+
+<!-- ══════════════════ 04 ARCH DRILL-DOWN ══════════════════ -->
+<div class="slide" id="s3">
+  <div class="dot-grid"></div><div class="c-tl"></div><div class="c-br"></div>
+  <div class="inner">
+    <div class="eyebrow">Architecture</div>
+    <div class="headline" style="font-size:46px">CLICK A LAYER<br><em>TO EXPLORE</em></div>
+    <div class="bar"></div>
+    <div class="drill-shell">
+      <div class="drill-nav">
+        <button class="dl-btn on" onclick="showLayer('app')">Applications<span class="dl-layer-label">Layer 05</span></button>
+        <button class="dl-btn" onclick="showLayer('intel')">Intelligence<span class="dl-layer-label">Layer 04</span></button>
+        <button class="dl-btn" onclick="showLayer('mem')">Memory &amp; Data<span class="dl-layer-label">Layer 03</span></button>
+        <button class="dl-btn" onclick="showLayer('plat')">Platform<span class="dl-layer-label">Layer 02</span></button>
+        <button class="dl-btn" onclick="showLayer('compute')">Compute Roles<span class="dl-layer-label">Layer 01</span></button>
+      </div>
+      <div class="drill-detail">
+        <div class="layer-view on" id="lv-app">
+          <div class="lv-title">Applications Layer</div>
+          <div style="display:flex;flex-direction:column;gap:18px;align-items:center;width:100%">
+            <div class="flow"><div class="flow-node">Human Intent</div><div class="flow-arrow">→</div><div class="flow-node hi">Application Harness</div><div class="flow-arrow">→</div><div class="flow-node hi2">⊕ Human Review Gate</div></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;width:100%;max-width:420px">
+              <div style="display:flex;flex-direction:column;gap:7px;align-items:center"><div class="flow-node hi2" style="width:100%;text-align:center">✓ Approved<br><span class="fn-sub">Human validated</span></div><div class="flow-arrow" style="transform:rotate(90deg)">→</div><div class="flow-node hi" style="width:100%;text-align:center">Output</div></div>
+              <div style="display:flex;flex-direction:column;gap:7px;align-items:center"><div class="flow-node hi3" style="width:100%;text-align:center">⚡ Autonomous Exec<br><span class="fn-sub">Scoped permission</span></div><div class="flow-arrow" style="transform:rotate(90deg)">→</div><div class="flow-node hi" style="width:100%;text-align:center">Output + Report</div></div>
+            </div>
+          </div>
+          <div class="lv-desc">Human-in-the-loop gates decide when agents act independently vs. when approval is required. Every output traces back to human intent.</div>
+        </div>
+        <div class="layer-view" id="lv-intel">
+          <div class="lv-title">Intelligence Layer</div>
+          <div style="display:flex;flex-direction:column;gap:14px;align-items:center;width:100%">
+            <div class="flow"><div class="flow-node">Request</div><div class="flow-arrow">→</div><div class="flow-node hi">Intent Router</div><div class="flow-arrow">→</div><div class="flow-node hi2">Response Assembly</div><div class="flow-arrow">→</div><div class="flow-node hi">Output</div></div>
+            <div class="intel-split">
+              <div class="intel-lane local"><div class="il-pct">80–90%</div><div class="il-label">Local Inference</div><div class="il-models">Qwen3 · Cogito<br>On-premise · Low latency<br>Full data sovereignty</div></div>
+              <div class="intel-lane cloud"><div class="il-pct">10%</div><div class="il-label">Frontier Cloud</div><div class="il-models">Claude · GPT · Gemini<br>Capability ceiling tasks<br>Reserved for novel work</div></div>
+            </div>
+          </div>
+          <div class="lv-desc">A deliberate architectural boundary. Local handles volume; frontier handles ceiling tasks.</div>
+        </div>
+        <div class="layer-view" id="lv-mem">
+          <div class="lv-title">Memory &amp; Data Layer</div>
+          <div class="mem-pipeline">
+            <div class="mem-step"><div class="ms-num">01</div><div class="ms-name">Classify &amp; Route Request</div><div class="ms-tech">Context Assembler</div></div>
+            <div class="mem-step"><div class="ms-num">02</div><div class="ms-name">Semantic Vector Search</div><div class="ms-tech" style="color:var(--accent)">pgvector</div></div>
+            <div class="mem-step"><div class="ms-num">03</div><div class="ms-name">Graph Relationship Query</div><div class="ms-tech" style="color:var(--purple)">Apache AGE</div></div>
+            <div class="mem-step"><div class="ms-num">04</div><div class="ms-name">Cache &amp; Session State</div><div class="ms-tech" style="color:var(--accent2)">Redis</div></div>
+            <div class="mem-step"><div class="ms-num">05</div><div class="ms-name">Assemble &amp; Rank Context</div><div class="ms-tech">Assembler Pipeline</div></div>
+            <div class="mem-step" style="border-color:var(--border)"><div class="ms-num" style="opacity:1;color:var(--accent)">→</div><div class="ms-name" style="color:var(--accent)">Inject into Agent Context Window</div><div class="ms-tech" style="color:var(--accent)">Output</div></div>
+          </div>
+        </div>
+        <div class="layer-view" id="lv-plat">
+          <div class="lv-title">Platform Layer</div>
+          <div style="display:flex;flex-direction:column;gap:12px;width:100%;max-width:480px">
+            <div class="flow"><div class="flow-node hi">Proxmox VE 9.1<br><span class="fn-sub">Hypervisor</span></div><div class="flow-arrow">→</div><div class="flow-node hi3">k3s<br><span class="fn-sub">Container Platform</span></div><div class="flow-arrow">→</div><div class="flow-node hi2">Tekton + ArgoCD<br><span class="fn-sub">CI/CD · GitOps</span></div></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px"><div class="flow-node hi4" style="text-align:center">FreeIPA<br><span class="fn-sub">Central Auth</span></div><div class="flow-node hi4" style="text-align:center">OpenBao<br><span class="fn-sub">Secret Mgmt</span></div><div class="flow-node hi4" style="text-align:center">Tailscale<br><span class="fn-sub">Zero-Trust</span></div></div>
+          </div>
+          <div class="lv-desc">Identity-first platform design — no one-off users, no secrets in runbooks.</div>
+        </div>
+        <div class="layer-view" id="lv-compute">
+          <div class="lv-title">Conceptual Compute Roles</div>
+          <div class="roles-grid">
+            <div class="role-card"><div class="role-icon" style="color:var(--accent)">⬡</div><div class="role-name" style="color:var(--accent)">Inference Engine</div><div class="role-desc">Primary GPU compute. Large model serving. Full VRAM for context window size and throughput.</div></div>
+            <div class="role-card"><div class="role-icon" style="color:var(--purple)">⬢</div><div class="role-name" style="color:var(--purple)">Swarm Executor</div><div class="role-desc">Parallelism tier. Multiple agents concurrently, isolated workloads, GPU partitioning via SR-IOV.</div></div>
+            <div class="role-card"><div class="role-icon" style="color:var(--blue)">◈</div><div class="role-name" style="color:var(--blue)">Control Plane</div><div class="role-desc">Orchestration, memory graph, CI/CD pipelines, identity services, system state.</div></div>
+            <div class="role-card"><div class="role-icon" style="color:var(--accent2)">◉</div><div class="role-name" style="color:var(--accent2)">Edge Coordinator</div><div class="role-desc">Lightweight inference, API routing, cloud burst gateway, UI serving, task dispatch.</div></div>
+          </div>
+          <div class="lv-desc" style="margin-top:10px">Any node can serve any role. Composable by design — ADR-014.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-ctr">04 / 10</div>
+</div>
+
+<!-- ══════════════════ 05 DEV LIFECYCLE ══════════════════ -->
+<div class="slide" id="s4">
+  <div class="dot-grid"></div><div class="c-tl"></div><div class="c-br"></div>
+  <div class="inner">
+    <div class="eyebrow">Development Lifecycle</div>
+    <div class="headline" style="font-size:46px">AGENTIC<br><em>WORKFLOW</em></div>
+    <div class="bar"></div>
+    <div class="cc-bar">
+      <div class="cc-label">⊕ Context Context</div>
+      <div class="cc-fields">
+        <div class="cc-field"><div class="cc-fn">WHO</div><div class="cc-fv">Entity · Role · Org</div></div>
+        <div class="cc-field"><div class="cc-fn">WHY</div><div class="cc-fv">Business intent · OKR link</div></div>
+        <div class="cc-field"><div class="cc-fn">WHAT</div><div class="cc-fv">Artifact type · Gov class</div></div>
+        <div class="cc-field"><div class="cc-fn">HOW</div><div class="cc-fv">Quality gates · Criteria</div></div>
+        <div class="cc-field"><div class="cc-fn">WHERE</div><div class="cc-fv">Scope · Permission boundary</div></div>
+      </div>
+    </div>
+    <div class="kb-flow">
+      <div class="kb-stage"><div class="kb-sh">Backlog</div><div class="kb-rb h">◉ Human</div><div class="kb-cards"><div class="kb-card">Business intent defined</div><div class="kb-card">Scope &amp; priority set</div><div class="kb-card">OKR linkage captured</div></div></div>
+      <div class="kb-gate ga"><div class="kb-gate-line"></div><div class="kb-gate-diamond"><span class="kb-gate-text">AUTO</span></div><div class="kb-gate-line"></div><div class="kb-gate-lbl">CC ASSEMBLE</div></div>
+      <div class="kb-stage" style="border-left:2px solid var(--accent)"><div class="kb-sh" style="color:var(--accent)">Context Ready</div><div class="kb-rb b">Human + Agent</div><div class="kb-cards"><div class="kb-card" style="border-color:rgba(61,255,192,.15);color:var(--text)">CC assembled &amp; scored</div><div class="kb-card">ADRs resolved</div><div class="kb-card">Artifacts defined</div><div class="kb-card">Gov class set</div></div></div>
+      <div class="kb-gate ga"><div class="kb-gate-line"></div><div class="kb-gate-diamond"><span class="kb-gate-text">AUTO</span></div><div class="kb-gate-line"></div><div class="kb-gate-lbl">IF SCORE OK</div></div>
+      <div class="kb-stage"><div class="kb-sh">In Progress</div><div class="kb-rb a">⬡ Agent</div><div class="kb-cards"><div class="kb-card">Autonomous execution</div><div class="kb-card">Swarm coordination</div><div class="kb-card">Self-correction loops</div><div class="kb-card">Own pace — no standups</div></div></div>
+      <div class="kb-gate ga"><div class="kb-gate-line"></div><div class="kb-gate-diamond"><span class="kb-gate-text">AGENT</span></div><div class="kb-gate-line"></div><div class="kb-gate-lbl">SELF-VERIFY</div></div>
+      <div class="kb-stage"><div class="kb-sh">Tests Passing</div><div class="kb-rb a">⬡ Agent</div><div class="kb-cards"><div class="kb-card">Automated validation</div><div class="kb-card">Artifact verification</div><div class="kb-card">Traceability check</div></div></div>
+      <div class="kb-gate gc"><div class="kb-gate-line"></div><div class="kb-gate-diamond"><span class="kb-gate-text">CONFIG</span></div><div class="kb-gate-line"></div><div class="kb-gate-lbl">ORG-DEFINED</div></div>
+      <div class="kb-stage"><div class="kb-sh">Human Review</div><div class="kb-rb h">◉ Human</div><div class="kb-cards"><div class="kb-card">Governance gate</div><div class="kb-card">NL-configured policy</div><div class="kb-card">Bypassable by tier</div></div></div>
+      <div class="kb-gate gh"><div class="kb-gate-line"></div><div class="kb-gate-diamond"><span class="kb-gate-text">GATE</span></div><div class="kb-gate-line"></div><div class="kb-gate-lbl">APPROVE</div></div>
+      <div class="kb-stage" style="border-left:2px solid var(--accent)"><div class="kb-sh" style="color:var(--accent)">Done</div><div class="kb-rb d">✓ Complete</div><div class="kb-cards"><div class="kb-card" style="border-color:rgba(61,255,192,.15);color:var(--text)">Artifact published</div><div class="kb-card">Versioned in git</div><div class="kb-card">Discoverable</div><div class="kb-card">Audit trail sealed</div></div></div>
+    </div>
+    <div class="lc-benefits">
+      <div class="lc-ben"><strong>Agents Work Unblocked</strong>Between gates, agents run at machine pace — no standups, no sprint ceremonies.</div>
+      <div class="lc-ben"><strong>NL-Configured Gates</strong>Plain-language policies become enforced gates automatically.</div>
+      <div class="lc-ben"><strong>Flexible by Tier</strong>Company, org, and team each define their own gate thresholds.</div>
+      <div class="lc-ben"><strong>Every Artifact is Governed</strong>Auto-classified, versionable, auditable, discoverable from intent to deploy.</div>
+    </div>
+  </div>
+  <div class="slide-ctr">05 / 10</div>
+</div>
+
+<!-- ══════════════════ 06 GOVERNANCE ══════════════════ -->
+<div class="slide" id="s5">
+  <div class="dot-grid"></div><div class="c-tl"></div><div class="c-br"></div>
+  <div class="inner">
+    <div class="eyebrow">Governance &amp; Traceability</div>
+    <div class="headline" style="font-size:42px">GOVERNANCE-FORWARD<br><em>ENTERPRISE WORK</em></div>
+    <div class="bar"></div>
+    <div class="gov-shell">
+      <div class="gov-left">
+        <div class="gov-tier c"><div class="gov-tier-eyebrow">Tier 01 · Company</div><div class="gov-tier-name">Enterprise Governance</div><div class="gov-tier-tags"><span class="gov-tag">GI Classification Headers</span><span class="gov-tag">ADR Compliance</span><span class="gov-tag">Security Posture</span><span class="gov-tag">Audit Retention</span></div></div>
+        <div class="gov-tier o"><div class="gov-tier-eyebrow">Tier 02 · Organization</div><div class="gov-tier-name">Org-Level Policy</div><div class="gov-tier-tags"><span class="gov-tag">Custom Gate Rules</span><span class="gov-tag">Approval Chains</span><span class="gov-tag">Role-Based Flows</span><span class="gov-tag">Domain Boundaries</span></div></div>
+        <div class="gov-tier t"><div class="gov-tier-eyebrow">Tier 03 · Team</div><div class="gov-tier-name">Team Autonomy Config</div><div class="gov-tier-tags"><span class="gov-tag">Agent Autonomy Level</span><span class="gov-tag">Review Frequency</span><span class="gov-tag">Bypass Thresholds</span><span class="gov-tag">Swarm Scope</span></div></div>
+        <div class="nl-box">
+          <div class="nl-eyebrow">Natural Language Policy Interface</div>
+          <div class="nl-example">"All changes to GI-RESTRICTED artifacts in the security domain require human review and dual approval before merging."</div>
+          <div class="nl-result">Parsed → gate rule created → version-pinned → enforced at CI gate → included in audit log</div>
+          <div class="nl-example" style="margin-top:8px">"Allow the ops swarm to auto-deploy infrastructure changes under 50 lines if all tests pass."</div>
+          <div class="nl-result">Parsed → autonomy policy set → scoped to ops swarm → logged as team policy v1.2</div>
+        </div>
+      </div>
+      <div class="gov-right">
+        <div class="trace-title">End-to-End Traceability</div>
+        <div class="trace-chain">
+          <div class="trace-row"><div class="trace-node hi">Business Outcome<div class="trace-badge">Biz Layer</div></div></div>
+          <div class="trace-arrow">↓</div>
+          <div class="trace-row"><div class="trace-node hi">OKR / Strategic Goal<div class="trace-badge">Planning</div></div></div>
+          <div class="trace-arrow">↓</div>
+          <div class="trace-row"><div class="trace-node">Epic → Story → Task<div class="trace-badge">Work Mgmt</div></div></div>
+          <div class="trace-arrow">↓</div>
+          <div class="trace-row"><div class="trace-node">Agent Action Log<div class="trace-badge">Execution</div></div></div>
+          <div class="trace-arrow">↓</div>
+          <div class="trace-row"><div class="trace-node hi2">Artifact (code · doc · config)<div class="trace-badge">Output</div></div></div>
+          <div class="trace-arrow">↓</div>
+          <div class="trace-row"><div class="trace-node hi2">Deployment · Integration Test<div class="trace-badge">Operations</div></div></div>
+          <div class="trace-arrow">↓</div>
+          <div class="trace-row"><div class="trace-node hi">Metric · Business Outcome ↩<div class="trace-badge">Feedback</div></div></div>
+        </div>
+        <div class="ap-row">
+          <div class="ap-box"><div class="ap-title">Versionable</div><div class="ap-desc">Git-backed, diff-able, semantic versioning on all work products including policies and agent configs</div></div>
+          <div class="ap-box"><div class="ap-title">Discoverable</div><div class="ap-desc">Semantic search via pgvector. Every artifact tagged by domain, team, gov class, and lifecycle state</div></div>
+          <div class="ap-box"><div class="ap-title">Auditable</div><div class="ap-desc">Full provenance from intent to deployment. Human and agent actions both logged with immutable chain</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-ctr">06 / 10</div>
+</div>
+
+<!-- ══════════════════ 07 TECH RADAR ══════════════════ -->
+<div class="slide" id="s6">
+  <div class="dot-grid"></div><div class="c-tl"></div><div class="c-br"></div>
+  <div class="inner">
+    <div class="eyebrow">Technology Radar</div>
+    <div class="headline" style="font-size:46px">TECHNOLOGY<br><em>LANDSCAPE</em></div>
+    <div class="bar"></div>
+    <div class="radar-shell">
+      <div class="radar-svg-wrap">
+        <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+          <defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(61,255,192,.06)"/><stop offset="100%" stop-color="rgba(61,255,192,0)"/></radialGradient></defs>
+          <circle cx="150" cy="150" r="135" fill="url(#rg)"/>
+          <circle cx="150" cy="150" r="46"  fill="none" stroke="rgba(61,255,192,.2)" stroke-width="1"/>
+          <circle cx="150" cy="150" r="88"  fill="none" stroke="rgba(61,255,192,.1)" stroke-width="1"/>
+          <circle cx="150" cy="150" r="132" fill="none" stroke="rgba(61,255,192,.05)" stroke-width="1"/>
+          <line x1="150" y1="14" x2="150" y2="286" stroke="rgba(61,255,192,.08)" stroke-width="1"/>
+          <line x1="14"  y1="150" x2="286" y2="150" stroke="rgba(61,255,192,.08)" stroke-width="1"/>
+          <text x="154" y="105" font-size="8" fill="rgba(61,255,192,.38)" font-family="monospace" letter-spacing="1">EMERGING</text>
+          <text x="154" y="58"  font-size="8" fill="rgba(61,255,192,.2)" font-family="monospace" letter-spacing="1">INVEST.</text>
+          <text x="154" y="145" font-size="8" fill="rgba(61,255,192,.62)" font-family="monospace" letter-spacing="1">STANDARD</text>
+          <text x="155" y="22"  font-size="8" fill="rgba(96,165,250,.5)"  font-family="monospace" letter-spacing="1">INTELLIGENCE</text>
+          <text x="155" y="292" font-size="8" fill="rgba(167,139,250,.5)" font-family="monospace" letter-spacing="1">PLATFORM</text>
+          <text x="14"  y="22"  font-size="8" fill="rgba(61,255,192,.45)" font-family="monospace" letter-spacing="1">INFRA</text>
+          <text x="14"  y="292" font-size="8" fill="rgba(255,140,66,.45)" font-family="monospace" letter-spacing="1">DATA</text>
+          <circle cx="118" cy="118" r="5" fill="rgba(61,255,192,.9)"/><text x="103" y="113" font-size="8" fill="rgba(61,255,192,.8)" font-family="monospace" text-anchor="end">Proxmox</text>
+          <circle cx="182" cy="118" r="5" fill="rgba(96,165,250,.9)"/><text x="188" y="113" font-size="8" fill="rgba(96,165,250,.8)" font-family="monospace">vLLM</text>
+          <circle cx="182" cy="182" r="5" fill="rgba(255,140,66,.9)"/><text x="188" y="187" font-size="8" fill="rgba(255,140,66,.8)" font-family="monospace">PostgreSQL</text>
+          <circle cx="118" cy="182" r="5" fill="rgba(167,139,250,.9)"/><text x="103" y="187" font-size="8" fill="rgba(167,139,250,.8)" font-family="monospace" text-anchor="end">Ubuntu</text>
+          <circle cx="75"  cy="90"  r="4" fill="rgba(61,255,192,.65)" stroke="rgba(61,255,192,.3)" stroke-width="1"/><text x="69" y="84" font-size="7.5" fill="rgba(61,255,192,.6)" font-family="monospace" text-anchor="end">k3s</text>
+          <circle cx="108" cy="58"  r="4" fill="rgba(61,255,192,.65)" stroke="rgba(61,255,192,.3)" stroke-width="1"/><text x="102" y="52" font-size="7.5" fill="rgba(61,255,192,.6)" font-family="monospace" text-anchor="end">FreeIPA</text>
+          <circle cx="88"  cy="74"  r="4" fill="rgba(61,255,192,.65)" stroke="rgba(61,255,192,.3)" stroke-width="1"/><text x="82" y="68" font-size="7.5" fill="rgba(61,255,192,.6)" font-family="monospace" text-anchor="end">Tailscale</text>
+          <circle cx="193" cy="58"  r="4" fill="rgba(96,165,250,.65)" stroke="rgba(96,165,250,.3)" stroke-width="1"/><text x="199" y="52" font-size="7.5" fill="rgba(96,165,250,.6)" font-family="monospace">Qwen3</text>
+          <circle cx="224" cy="88"  r="4" fill="rgba(96,165,250,.65)" stroke="rgba(96,165,250,.3)" stroke-width="1"/><text x="230" y="82" font-size="7.5" fill="rgba(96,165,250,.6)" font-family="monospace">OpenWebUI</text>
+          <circle cx="224" cy="196" r="4" fill="rgba(255,140,66,.65)" stroke="rgba(255,140,66,.3)" stroke-width="1"/><text x="230" y="200" font-size="7.5" fill="rgba(255,140,66,.6)" font-family="monospace">pgvector</text>
+          <circle cx="198" cy="228" r="4" fill="rgba(255,140,66,.65)" stroke="rgba(255,140,66,.3)" stroke-width="1"/><text x="204" y="232" font-size="7.5" fill="rgba(255,140,66,.6)" font-family="monospace">Redis</text>
+          <circle cx="102" cy="230" r="4" fill="rgba(167,139,250,.65)" stroke="rgba(167,139,250,.3)" stroke-width="1"/><text x="96" y="234" font-size="7.5" fill="rgba(167,139,250,.6)" font-family="monospace" text-anchor="end">Tekton</text>
+          <circle cx="72"  cy="198" r="4" fill="rgba(167,139,250,.65)" stroke="rgba(167,139,250,.3)" stroke-width="1"/><text x="66" y="202" font-size="7.5" fill="rgba(167,139,250,.6)" font-family="monospace" text-anchor="end">ArgoCD</text>
+          <circle cx="76"  cy="214" r="4" fill="rgba(167,139,250,.65)" stroke="rgba(167,139,250,.3)" stroke-width="1"/><text x="70" y="218" font-size="7.5" fill="rgba(167,139,250,.6)" font-family="monospace" text-anchor="end">OpenBao</text>
+          <circle cx="72"  cy="37"  r="3.5" fill="none" stroke="rgba(61,255,192,.45)" stroke-width="1.5"/><text x="66" y="31" font-size="7.5" fill="rgba(61,255,192,.38)" font-family="monospace" text-anchor="end">SR-IOV</text>
+          <circle cx="226" cy="37"  r="3.5" fill="none" stroke="rgba(96,165,250,.45)" stroke-width="1.5"/><text x="232" y="31" font-size="7.5" fill="rgba(96,165,250,.38)" font-family="monospace">Cogito 70B</text>
+          <circle cx="244" cy="243" r="3.5" fill="none" stroke="rgba(255,140,66,.45)" stroke-width="1.5"/><text x="250" y="247" font-size="7.5" fill="rgba(255,140,66,.38)" font-family="monospace">Apache AGE</text>
+          <circle cx="46"  cy="236" r="3.5" fill="none" stroke="rgba(167,139,250,.45)" stroke-width="1.5"/><text x="40" y="240" font-size="7.5" fill="rgba(167,139,250,.38)" font-family="monospace" text-anchor="end">RKE2</text>
+          <circle cx="150" cy="150" r="4" fill="rgba(61,255,192,.7)"/>
+          <circle cx="150" cy="150" r="8" fill="none" stroke="rgba(61,255,192,.2)" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="tech-landscape">
+        <div class="tl-category"><div class="tl-cat-label">Compute</div><div class="tl-tags"><span class="tl-tag s">Proxmox VE</span><span class="tl-tag s">CUDA 12.9</span><span class="tl-tag s">VFIO/IOMMU</span><span class="tl-tag e">k3s</span><span class="tl-tag i">SR-IOV</span></div></div>
+        <div class="tl-category"><div class="tl-cat-label">Inference</div><div class="tl-tags"><span class="tl-tag s">vLLM</span><span class="tl-tag e">Qwen3 Family</span><span class="tl-tag e">Open WebUI</span><span class="tl-tag i">Cogito 70B</span><span class="tl-tag i">Benchmark Harness</span></div></div>
+        <div class="tl-category"><div class="tl-cat-label">Data &amp; Memory</div><div class="tl-tags"><span class="tl-tag s">PostgreSQL 16</span><span class="tl-tag e">pgvector</span><span class="tl-tag e">Redis</span><span class="tl-tag i">Apache AGE</span><span class="tl-tag i">Graph Memory</span></div></div>
+        <div class="tl-category"><div class="tl-cat-label">Identity</div><div class="tl-tags"><span class="tl-tag s">Tailscale</span><span class="tl-tag s">BIND9</span><span class="tl-tag e">FreeIPA</span><span class="tl-tag e">OpenBao</span></div></div>
+        <div class="tl-category"><div class="tl-cat-label">CI/CD &amp; Orch</div><div class="tl-tags"><span class="tl-tag e">Tekton</span><span class="tl-tag e">ArgoCD</span><span class="tl-tag i">RKE2</span><span class="tl-tag i">Karpenter</span></div></div>
+        <div class="tl-category"><div class="tl-cat-label">Frontier AI</div><div class="tl-tags"><span class="tl-tag s">Claude API</span><span class="tl-tag s">OpenAI API</span><span class="tl-tag s">Gemini API</span><span class="tl-tag i">CoreWeave</span></div></div>
+        <div class="tl-category"><div class="tl-cat-label">Knowledge</div><div class="tl-tags"><span class="tl-tag s">Notion</span><span class="tl-tag i">Prompt Library</span><span class="tl-tag i">pgvector+AGE KG</span></div></div>
+        <div class="radar-legend">
+          <div class="rl-item"><div class="rl-dot" style="background:rgba(61,255,192,.9)"></div>Standard</div>
+          <div class="rl-item"><div class="rl-dot" style="background:rgba(96,165,250,.7)"></div>Emerging</div>
+          <div class="rl-item"><div class="rl-dot" style="border:1.5px solid rgba(255,255,255,.3);background:transparent"></div>Investigating</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-ctr">07 / 10</div>
+</div>
+
+<!-- ══════════════════ 08 R&D ══════════════════ -->
+<div class="slide" id="s7">
+  <div class="dot-grid"></div><div class="c-tl"></div><div class="c-br"></div>
+  <div class="inner">
+    <div class="eyebrow">Research &amp; Development</div>
+    <div class="headline" style="font-size:48px">R&amp;D<br><em>PRIORITIES</em></div>
+    <div class="bar"></div>
+    <div class="rd-grid">
+      <div class="rd-card c1"><div class="rd-num">01</div><div class="rd-title">Agentic Memory Architecture</div><div class="rd-desc">Design and deploy a hybrid semantic + graph memory system that gives agents persistent, queryable context across sessions. Enables true multi-session reasoning, relationship tracking, and institutional memory — without starting from scratch every call.</div><div class="rd-tags"><span class="rd-tag">pgvector</span><span class="rd-tag">Apache AGE</span><span class="rd-tag">Context Assembly</span><span class="rd-tag">Graph Reasoning</span></div></div>
+      <div class="rd-card c2"><div class="rd-num">02</div><div class="rd-title">Multi-Model Inference Pipeline</div><div class="rd-desc">Build a rigorous benchmark harness and model leaderboard for evaluating local models across coding, reasoning, and instruction-following tasks. Enables confident model selection, continuous evaluation, and regression detection as models evolve.</div><div class="rd-tags"><span class="rd-tag">Benchmark Harness</span><span class="rd-tag">Model Leaderboard</span><span class="rd-tag">GPU Utilization</span><span class="rd-tag">Inference Perf</span></div></div>
+      <div class="rd-card c3"><div class="rd-num">03</div><div class="rd-title">Autonomous Agent Swarms</div><div class="rd-desc">Research and implement agent swarm coordination protocols: parallel task execution, inter-agent communication, self-correction loops, and human escalation gates. Builds toward fully autonomous sub-organizations with defined goals, budgets, and accountability.</div><div class="rd-tags"><span class="rd-tag">Swarm Protocols</span><span class="rd-tag">Self-Correction</span><span class="rd-tag">Governance Gates</span><span class="rd-tag">Agent Autonomy</span></div></div>
+      <div class="rd-card c4"><div class="rd-num">04</div><div class="rd-title">Civic AI &amp; Public Benefit</div><div class="rd-desc">Apply sovereign AI infrastructure to public-good use cases: real-time government meeting transcription, summarization, and analysis donated to San Diego Documenters and inewsource. A proving ground for agentic pipelines in a high-accountability domain.</div><div class="rd-tags"><span class="rd-tag">SD Documenters</span><span class="rd-tag">inewsource</span><span class="rd-tag">Transcription</span><span class="rd-tag">Open Data</span></div></div>
+    </div>
+  </div>
+  <div class="slide-ctr">08 / 10</div>
+</div>
+
+<!-- ══════════════════ 09 RESEARCH FLEET ══════════════════ -->
+<div class="slide" id="s8">
+  <div class="dot-grid"></div><div class="c-tl"></div><div class="c-br"></div>
+  <div class="inner">
+    <div class="eyebrow">Continuous Autonomous Research</div>
+    <div class="headline" style="font-size:40px">AGENTIC<br><em>RESEARCH FLEET</em></div>
+    <div class="bar"></div>
+
+    <!-- Fleet header stats -->
+    <div class="fleet-hdr">
+      <div class="fleet-stat fa"><div class="fs-val">4</div><div class="fs-lbl">Active</div></div>
+      <div class="fleet-stat fo"><div class="fs-val">4</div><div class="fs-lbl">Ongoing</div></div>
+      <div class="fleet-stat fq"><div class="fs-val">4</div><div class="fs-lbl">Queued</div></div>
+      <div class="fleet-stat ft"><div class="fs-val">6</div><div class="fs-lbl">Domains</div></div>
+      <div class="fleet-tagline">Research agents run <em>continuously and autonomously</em> — scanning literature, synthesizing findings, surfacing insights to the knowledge graph. Human review triggered when confidence thresholds are exceeded or novel findings require validation.</div>
+    </div>
+
+    <!-- 4×3 research grid -->
+    <div class="fleet-grid">
+
+      <!-- Row 1: ACTIVE -->
+      <div class="rn ra">
+        <div class="rn-status"><div class="rn-dot"></div>Active</div>
+        <div class="rn-title">Agentic Context Architecture</div>
+        <div class="rn-desc">Hybrid pgvector + graph memory systems, 6-step context assembly pipelines, cross-session agent continuity and institutional memory accumulation patterns.</div>
+        <div class="rn-domain">Memory · Architecture</div>
+      </div>
+      <div class="rn ra">
+        <div class="rn-status"><div class="rn-dot"></div>Active</div>
+        <div class="rn-title">Multi-Model Eval Framework</div>
+        <div class="rn-desc">Automated benchmarking across coding, reasoning, and instruction domains. Capability-cost mapping, model selection heuristics, regression detection at model update cadence.</div>
+        <div class="rn-domain">Intelligence · Eval</div>
+      </div>
+      <div class="rn ra">
+        <div class="rn-status"><div class="rn-dot"></div>Active</div>
+        <div class="rn-title">Swarm Coordination Protocols</div>
+        <div class="rn-desc">Inter-agent messaging standards, parallel task decomposition strategies, consensus and conflict resolution mechanisms for heterogeneous agent populations.</div>
+        <div class="rn-domain">Agents · Orchestration</div>
+      </div>
+      <div class="rn ra">
+        <div class="rn-status"><div class="rn-dot"></div>Active</div>
+        <div class="rn-title">NL Policy Translation Engine</div>
+        <div class="rn-desc">Parsing natural language governance rules into machine-enforceable gate policies. Version control, rollback, and conflict detection for overlapping policy definitions.</div>
+        <div class="rn-domain">Governance · Platform</div>
+      </div>
+
+      <!-- Row 2: ONGOING -->
+      <div class="rn ro">
+        <div class="rn-status"><div class="rn-dot"></div>Ongoing</div>
+        <div class="rn-title">SR-IOV GPU Partitioning</div>
+        <div class="rn-desc">GPU virtualization patterns for isolated per-agent VRAM allocation. Workload scheduling, memory bandwidth contention modeling, QoS guarantees across agent swarms.</div>
+        <div class="rn-domain">Infrastructure · Compute</div>
+      </div>
+      <div class="rn ro">
+        <div class="rn-status"><div class="rn-dot"></div>Ongoing</div>
+        <div class="rn-title">Hybrid Inference Routing</div>
+        <div class="rn-desc">Dynamic local/frontier routing based on real-time cost, capability, latency, and classification constraints. Auto-learning routing policies from outcome signals.</div>
+        <div class="rn-domain">Intelligence · Cost</div>
+      </div>
+      <div class="rn ro">
+        <div class="rn-status"><div class="rn-dot"></div>Ongoing</div>
+        <div class="rn-title">Civic AI · Public Sector</div>
+        <div class="rn-desc">Government meeting transcription, entity recognition, public record analysis, and structured output generation. Accuracy benchmarking against human transcriptionists.</div>
+        <div class="rn-domain">Applications · Civic</div>
+      </div>
+      <div class="rn ro">
+        <div class="rn-status"><div class="rn-dot"></div>Ongoing</div>
+        <div class="rn-title">Knowledge Graph Evolution</div>
+        <div class="rn-desc">Tracking entity relationships and knowledge state over time. Detecting semantic drift, pruning stale context, and maintaining coherence across long-running agent sessions.</div>
+        <div class="rn-domain">Memory · Data</div>
+      </div>
+
+      <!-- Row 3: QUEUED -->
+      <div class="rn rq">
+        <div class="rn-status"><div class="rn-dot"></div>Queued</div>
+        <div class="rn-title">Autonomous Org Bootstrap</div>
+        <div class="rn-desc">Protocols for spinning up agent-owned sub-organizations with defined goals, scoped budgets, accountability structures, and human escalation pathways.</div>
+        <div class="rn-domain">Agents · Autonomy</div>
+      </div>
+      <div class="rn rq">
+        <div class="rn-status"><div class="rn-dot"></div>Queued</div>
+        <div class="rn-title">Multi-Modal Context Integration</div>
+        <div class="rn-desc">Incorporating audio, visual, and structured data streams into the context assembly pipeline. Unified context scoring across modalities for heterogeneous agent inputs.</div>
+        <div class="rn-domain">Intelligence · Multimodal</div>
+      </div>
+      <div class="rn rq">
+        <div class="rn-status"><div class="rn-dot"></div>Queued</div>
+        <div class="rn-title">Cross-Org Knowledge Federation</div>
+        <div class="rn-desc">Sharing institutional memory across organizational boundaries with appropriate access controls, classification enforcement, and provenance tracking.</div>
+        <div class="rn-domain">Platform · Enterprise</div>
+      </div>
+      <div class="rn rq">
+        <div class="rn-status"><div class="rn-dot"></div>Queued</div>
+        <div class="rn-title">Agent Self-Improvement Loops</div>
+        <div class="rn-desc">Structured experimentation frameworks enabling agents to improve performance on defined metrics through controlled self-modification within governance boundaries.</div>
+        <div class="rn-domain">Research · Meta-AI</div>
+      </div>
+
+    </div><!-- /fleet-grid -->
+
+    <div class="fleet-footer">Research pipeline is continuously updated by the autonomous research swarm. Findings are published to the internal knowledge graph and surfaced for human review on a rolling basis.</div>
+  </div>
+  <div class="slide-ctr">09 / 10</div>
+</div>
+
+<!-- ══════════════════ 10 HORIZON ══════════════════ -->
+<div class="slide" id="s9">
+  <div class="dot-grid"></div><div class="c-tl"></div><div class="c-br"></div>
+  <div class="inner">
+    <div class="eyebrow">The Road Ahead</div>
+    <div class="headline" style="font-size:52px">THE<br><em>HORIZON</em></div>
+    <div class="bar"></div>
+    <div class="horizon-split">
+      <div class="h-quote">
+        <div class="hq-text">The goal is not to use AI.<br>The goal is to <em>own the capability</em> — at every layer of the stack.</div>
+        <div class="hq-sub">A sovereign AI lab is not an IT project. It is an institutional capability — the ability to reason, build, and operate at machine scale, under your own authority, with your own data, on your own terms.<br><br>Garden Insight is building that capability from the ground up, one composable layer at a time.</div>
+      </div>
+      <div class="h-track">
+        <div class="ht-row"><div class="ht-spine"><div class="ht-dot done"></div><div class="ht-vert"></div></div><div class="ht-content"><div class="ht-when">Complete · Q1 2026</div><div class="ht-title">Compute + DNS Foundation</div><div class="ht-desc">Primary inference node online · 96 GB VRAM live · Internal DNS namespace established</div></div></div>
+        <div class="ht-row"><div class="ht-spine"><div class="ht-dot active"></div><div class="ht-vert"></div></div><div class="ht-content"><div class="ht-when">Active · Q2 2026</div><div class="ht-title">Identity, Auth &amp; Storage</div><div class="ht-desc">FreeIPA central directory · OpenBao secrets · DHCP · Atlas-Compute fully integrated</div></div></div>
+        <div class="ht-row"><div class="ht-spine"><div class="ht-dot next"></div><div class="ht-vert"></div></div><div class="ht-content"><div class="ht-when">Q2–Q3 2026</div><div class="ht-title">Platform &amp; CI/CD</div><div class="ht-desc">k3s cluster · Tekton pipelines · ArgoCD GitOps · Agentic dev workflow tooling live</div></div></div>
+        <div class="ht-row"><div class="ht-spine"><div class="ht-dot next"></div><div class="ht-vert"></div></div><div class="ht-content"><div class="ht-when">Q3 2026</div><div class="ht-title">Agentic Memory + Swarm Platform</div><div class="ht-desc">pgvector + AGE graph memory · Agent swarm tier live · Full agentic pipeline operational</div></div></div>
+        <div class="ht-row"><div class="ht-spine"><div class="ht-dot next"></div></div><div class="ht-content"><div class="ht-when">2027</div><div class="ht-title">The Agentic Enterprise</div><div class="ht-desc">Autonomous sub-organizations · 216+ GB non-cloud VRAM · Sovereign memory · Governance-forward workflows at scale</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-ctr">10 / 10</div>
+</div>
+
+</div><!-- /deck -->
+
+<div id="nav">
+  <button class="nav-dot on"  onclick="goTo(0)" title="01 Title"></button>
+  <button class="nav-dot"     onclick="goTo(1)" title="02 Why"></button>
+  <button class="nav-dot"     onclick="goTo(2)" title="03 Agentic Enterprise"></button>
+  <button class="nav-dot"     onclick="goTo(3)" title="04 Architecture"></button>
+  <button class="nav-dot"     onclick="goTo(4)" title="05 Dev Lifecycle"></button>
+  <button class="nav-dot"     onclick="goTo(5)" title="06 Governance"></button>
+  <button class="nav-dot"     onclick="goTo(6)" title="07 Tech Radar"></button>
+  <button class="nav-dot"     onclick="goTo(7)" title="08 R&amp;D Priorities"></button>
+  <button class="nav-dot"     onclick="goTo(8)" title="09 Research Fleet"></button>
+  <button class="nav-dot"     onclick="goTo(9)" title="10 Horizon"></button>
+</div>
+<div id="progress"></div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const dots   = document.querySelectorAll('.nav-dot');
+const bar    = document.getElementById('progress');
+const N      = slides.length;
+let cur      = 0;
+function goTo(n) {
+  slides[cur].classList.remove('active'); dots[cur].classList.remove('on');
+  cur = ((n % N) + N) % N;
+  slides[cur].classList.add('active'); dots[cur].classList.add('on');
+  bar.style.width = ((cur+1)/N*100)+'%';
+}
+document.addEventListener('keydown', e => {
+  if (['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();goTo(cur+1);}
+  if (['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();goTo(cur-1);}
+  if (e.key==='Home'){e.preventDefault();goTo(0);}
+  if (e.key==='End'){e.preventDefault();goTo(N-1);}
+  if (e.key==='f'||e.key==='F'){
+    if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});
+    else document.exitFullscreen();
+  }
+});
+let tx=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>45)goTo(cur+(dx<0?1:-1));},{passive:true});
+goTo(0);
+function showLayer(id){
+  document.querySelectorAll('.dl-btn').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.layer-view').forEach(v=>v.classList.remove('on'));
+  const btn=document.querySelector(`.dl-btn[onclick="showLayer('${id}')"]`);
+  const view=document.getElementById('lv-'+id);
+  if(btn)btn.classList.add('on');if(view)view.classList.add('on');
+}
+</script>
+</body>
+</html>
