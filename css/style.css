@@ -1,40 +1,25 @@
 /*! HTML5 Boilerplate v9.0.1 | MIT License | https://html5boilerplate.com/ */
 
-/* main.css 3.0.0 | MIT License | https://github.com/h5bp/main.css#readme */
-/*
- * What follows is the result of much research on cross-browser styling.
- * Credit left inline and big thanks to Nicolas Gallagher, Jonathan Neal,
- * Kroc Camen, and the H5BP dev community and team.
- */
-
 /* ==========================================================================
-   Base styles: opinionated defaults
+   Base styles
    ========================================================================== */
 
 html {
-  color: #222;
+  color: #ccd6f0;
   font-size: 1em;
   line-height: 1.4;
-  height: 100%;
 }
 
 ::-moz-selection {
-  background: #b3d4fc;
+  background: #3dffc0;
+  color: #04070d;
   text-shadow: none;
 }
 
 ::selection {
-  background: #b3d4fc;
+  background: #3dffc0;
+  color: #04070d;
   text-shadow: none;
-}
-
-hr {
-  display: block;
-  height: 1px;
-  border: 0;
-  border-top: 1px solid #ccc;
-  margin: 1em 0;
-  padding: 0;
 }
 
 audio,
@@ -46,51 +31,163 @@ video {
   vertical-align: middle;
 }
 
-fieldset {
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-
-textarea {
-  resize: vertical;
-}
-
 /* ==========================================================================
    Garden Insight styles
    ========================================================================== */
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
-  height: 100%;
+  font-family: 'DM Mono', monospace, Arial, Helvetica, sans-serif;
   margin: 0;
-  background: #000;
-  color: #fff;
+  background: #04070d;
+  color: #ccd6f0;
+}
+
+/* Hero */
+.hero {
+  min-height: 55vh;
   display: flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
+  padding: 3rem 1.5rem 2rem;
 }
 
-.center-wrap {
-  text-align: center;
+.hero-inner {
+  max-width: 700px;
+}
+
+.logo-wrap {
+  margin-bottom: 1.5rem;
 }
 
 .logo {
-  max-width: 420px;
+  max-width: 400px;
   width: 100%;
   height: auto;
-  margin-bottom: 0.25rem;
+  clip-path: inset(0 0 20% 0);
+  margin-bottom: -1.5rem;
+}
+
+.subtitle {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #3dffc0;
+  letter-spacing: 0.12em;
+  text-transform: lowercase;
+  margin: 0;
 }
 
 .tagline {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  color: #8892a8;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* Capabilities */
+.capabilities {
+  padding: 3rem 2rem 4rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.capabilities h2 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.6rem;
+  color: #fff;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 2.5rem;
+}
+
+.cap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.cap-card {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 3px solid #3dffc0;
+  padding: 2rem;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.3s, transform 0.2s, background 0.3s;
+}
+
+.cap-card:hover {
+  border-top-color: #ff8c42;
+  background: rgba(255, 255, 255, 0.04);
+  transform: translateY(-2px);
+}
+
+.cap-card h3 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #fff;
+  margin: 0 0 0.75rem;
+}
+
+.cap-card p {
   font-size: 0.8rem;
-  color: #c8c8c8;
-  margin: 0.25rem 0 0.15rem;
+  color: #8892a8;
+  line-height: 1.6;
+  margin: 0 0 1.25rem;
+  flex: 1;
+}
+
+.card-cta {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #3dffc0;
+  letter-spacing: 0.04em;
+}
+
+.cap-card:hover .card-cta {
+  color: #ff8c42;
+}
+
+.cap-card.placeholder {
+  opacity: 0.45;
+  border-top-color: #424f68;
+  cursor: default;
+}
+
+.cap-card.placeholder:hover {
+  transform: none;
+  background: rgba(255, 255, 255, 0.025);
+  border-top-color: #424f68;
+}
+
+.card-status {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #424f68;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .copyright {
-  font-size: 0.7rem;
-  color: #b0b0b0;
+  font-size: 0.65rem;
+  color: #424f68;
   margin: 0;
 }
 
@@ -130,33 +227,35 @@ body {
   visibility: hidden;
 }
 
-.clearfix::before,
-.clearfix::after {
-  content: "";
-  display: table;
-}
-
-.clearfix::after {
-  clear: both;
-}
-
 /* ==========================================================================
    Media Queries
    ========================================================================== */
 
-@media only screen and (min-width: 35em) {
-  /* Style adjustments for viewports that meet the condition */
-}
+@media only screen and (max-width: 600px) {
+  .hero {
+    min-height: 45vh;
+    padding: 2rem 1rem 1.5rem;
+  }
 
-@media print,
-  (-webkit-min-device-pixel-ratio: 1.25),
-  (min-resolution: 1.25dppx),
-  (min-resolution: 120dpi) {
-  /* Style adjustments for high resolution devices */
+  .logo {
+    max-width: 280px;
+  }
+
+  .tagline {
+    font-size: 0.85rem;
+  }
+
+  .capabilities {
+    padding: 2rem 1rem 3rem;
+  }
+
+  .cap-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ==========================================================================
-   Print styles.
+   Print styles
    ========================================================================== */
 
 @media print {

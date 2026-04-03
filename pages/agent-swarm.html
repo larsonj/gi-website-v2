@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic Swarm Intelligence - Garden Insight</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04070d;--accent:#3dffc0;--accent2:#ff8c42;
+  --purple:#a78bfa;--blue:#60a5fa;--pink:#f472b6;
+  --text:#ccd6f0;--muted:#424f68;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:'Rajdhani',sans-serif;color:var(--text)}
+canvas{display:block;width:100%;height:100%}
+
+.brand{position:fixed;top:20px;left:22px;z-index:200;text-decoration:none;display:flex;flex-direction:column;gap:2px;transition:opacity .3s;opacity:.85}
+.brand:hover{opacity:1}
+.brand-name{font-family:'Orbitron',sans-serif;font-weight:700;font-size:18px;color:#fff;letter-spacing:.04em;line-height:1}
+.brand-sub{font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:500;color:var(--accent);letter-spacing:.18em;text-transform:uppercase}
+.brand-back{font-size:10px;color:var(--muted);letter-spacing:.06em;margin-top:4px;transition:color .3s}
+.brand:hover .brand-back{color:var(--accent)}
+
+.title-overlay{position:fixed;bottom:48px;left:0;right:0;text-align:center;z-index:100;pointer-events:none}
+.title-overlay h1{font-family:'Orbitron',sans-serif;font-weight:700;font-size:clamp(22px,3.5vw,42px);color:#fff;letter-spacing:.06em;margin-bottom:6px;text-transform:uppercase}
+.title-overlay p{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:.2em;text-transform:uppercase}
+
+.legend{position:fixed;top:16px;right:18px;z-index:100;font-family:'Rajdhani',sans-serif;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.1em;text-align:right;line-height:2}
+.legend span{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+<a href="../" class="brand">
+  <span class="brand-name">Garden Insight</span>
+  <span class="brand-sub">Sovereign Insight From Your Data</span>
+  <span class="brand-back">&larr; back to home</span>
+</a>
+
+<div class="legend">
+  <div><span style="background:#3dffc0"></span>RESEARCH AGENTS</div>
+  <div><span style="background:#60a5fa"></span>DEVELOPMENT AGENTS</div>
+  <div><span style="background:#a78bfa"></span>OPERATIONS AGENTS</div>
+  <div><span style="background:#f472b6"></span>LEADERSHIP &amp; STRATEGY AGENTS</div>
+  <div><span style="background:#3dffc0;opacity:.35;border:1px solid #3dffc0"></span>ORCHESTRATION FABRIC</div>
+  <div><span style="background:#ff8c42"></span>USERS, APPLICATIONS &amp; AGENTS</div>
+</div>
+
+<div class="title-overlay">
+  <h1>Agentic Swarm Intelligence</h1>
+  <p>Autonomous coordination &middot; Sovereign execution</p>
+</div>
+
+<canvas id="c"></canvas>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W, H, dpr;
+
+function resize() {
+  dpr = window.devicePixelRatio || 1;
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+function rand(a, b) { return a + Math.random() * (b - a); }
+
+// ============================================================
+// NODES — fixed positions on screen, only a gentle breathe
+// ============================================================
+function makeNode(label, color, hx, hy, size, type) {
+  return {
+    label, color, size: size || 7,
+    hx, hy,
+    type: type || 'agent', // 'agent', 'orch', 'external'
+    pulsePhase: rand(0, Math.PI * 2),
+  };
+}
+
+let rotAngle = 0;
+function pos(n) {
+  // Rotate around center of viewport
+  const cx = 0.5, cy = 0.5;
+  const dx = n.hx - cx;
+  const dy = n.hy - cy;
+  const cos = Math.cos(rotAngle);
+  const sin = Math.sin(rotAngle);
+  const rx = cx + dx * cos - dy * sin;
+  const ry = cy + dx * sin + dy * cos;
+  return { x: rx * W, y: ry * H };
+}
+
+// --- Swarm agents: inner cluster ---
+const agents = [
+  makeNode('R-1', '#3dffc0', 0.40, 0.34, 7),
+  makeNode('R-2', '#3dffc0', 0.53, 0.29, 6),
+  makeNode('R-3', '#3dffc0', 0.36, 0.49, 6),
+  makeNode('R-4', '#3dffc0', 0.47, 0.40, 8),
+  makeNode('D-1', '#60a5fa', 0.58, 0.44, 7),
+  makeNode('D-2', '#60a5fa', 0.64, 0.55, 6),
+  makeNode('D-3', '#60a5fa', 0.52, 0.59, 5.5),
+  makeNode('D-4', '#60a5fa', 0.42, 0.63, 6),
+  makeNode('O-1', '#a78bfa', 0.55, 0.50, 6.5),
+  makeNode('O-2', '#a78bfa', 0.37, 0.42, 7),
+  makeNode('O-3', '#a78bfa', 0.61, 0.36, 6),
+  makeNode('L-1', '#f472b6', 0.45, 0.47, 7),
+  makeNode('L-2', '#f472b6', 0.49, 0.54, 6),
+  makeNode('L-3', '#f472b6', 0.56, 0.32, 6.5),
+];
+
+// --- Orchestration fabric: distributed between swarm & externals ---
+const orchNodes = [
+  makeNode('', '#3dffc0', 0.26, 0.30, 4, 'orch'),
+  makeNode('', '#3dffc0', 0.73, 0.31, 4, 'orch'),
+  makeNode('', '#3dffc0', 0.78, 0.58, 4, 'orch'),
+  makeNode('', '#3dffc0', 0.23, 0.57, 4, 'orch'),
+  makeNode('', '#3dffc0', 0.50, 0.19, 4, 'orch'),
+  makeNode('', '#3dffc0', 0.50, 0.73, 4, 'orch'),
+  makeNode('', '#3dffc0', 0.73, 0.70, 4, 'orch'),
+  makeNode('', '#3dffc0', 0.27, 0.70, 4, 'orch'),
+];
+
+// --- External entities: users, apps, agents on the periphery ---
+const externals = [
+  makeNode('EXECUTIVE',      '#ff8c42', 0.11, 0.18, 5.5, 'external'),
+  makeNode('RESEARCHER',     '#ff8c42', 0.87, 0.20, 5.5, 'external'),
+  makeNode('BUSINESS\nAPP',  '#ff8c42', 0.91, 0.60, 5.5, 'external'),
+  makeNode('DEVELOPER',      '#ff8c42', 0.09, 0.66, 5.5, 'external'),
+  makeNode('ORG\nTEAM',      '#ff8c42', 0.16, 0.42, 5.5, 'external'),
+  makeNode('SCIENTIST',      '#ff8c42', 0.84, 0.78, 5.5, 'external'),
+];
+
+// ============================================================
+// EDGES
+// ============================================================
+const edges = [];
+
+// Agent-to-agent (swarm internal mesh)
+const swarmPairs = [
+  [0,1],[0,3],[1,3],[2,3],[3,4],[4,5],[4,8],[5,6],
+  [6,7],[7,2],[9,2],[9,0],[10,1],[10,4],[8,5],[8,10],
+  [6,9],[7,8],[2,7],[0,9],[1,10],
+  [11,3],[11,9],[11,12],[12,6],[12,8],[12,7],
+  [13,1],[13,10],[13,3],[11,2],[13,4],
+];
+swarmPairs.forEach(([i,j]) => edges.push({ a: agents[i], b: agents[j], kind: 'swarm' }));
+
+// Orch-to-agent (fabric connects into swarm)
+const orchToAgent = [
+  [0, [0,9]],   [1, [1,10]],  [2, [5,4]],   [3, [2,9]],
+  [4, [0,1,3,13]], [5, [6,7,12]],   [6, [5,8]],   [7, [7,2,11]],
+];
+orchToAgent.forEach(([oi, ais]) => {
+  ais.forEach(ai => edges.push({ a: orchNodes[oi], b: agents[ai], kind: 'orch' }));
+});
+
+// Orch-to-external (fabric bridges to outside)
+const orchToExt = [
+  [0, [0,4]], [1, [1]],   [2, [2]],
+  [3, [3,4]], [4, [0,1]], [5, [5,3]],
+  [6, [2,5]], [7, [3]],
+];
+orchToExt.forEach(([oi, eis]) => {
+  eis.forEach(ei => edges.push({ a: orchNodes[oi], b: externals[ei], kind: 'ext' }));
+});
+
+// Orch-to-orch mesh (the fabric itself)
+const orchMesh = [[0,1],[0,3],[0,4],[1,2],[1,4],[2,6],[3,7],[5,7],[5,6],[6,2],[7,3],[4,1]];
+orchMesh.forEach(([i,j]) => edges.push({ a: orchNodes[i], b: orchNodes[j], kind: 'orch' }));
+
+// ============================================================
+// DATA PACKETS — travel along edges with purpose
+// ============================================================
+const packets = [];
+const PACKET_COUNT = 16;
+
+function spawnPacket() {
+  const edge = edges[Math.floor(Math.random() * edges.length)];
+  const forward = Math.random() > 0.35;
+  return {
+    from: forward ? edge.a : edge.b,
+    to: forward ? edge.b : edge.a,
+    color: edge.kind === 'ext' ? '#ff8c42' : edge.kind === 'orch' ? '#3dffc0' : edge.a.color,
+    progress: 0,
+    speed: rand(0.0015, 0.003),
+    size: rand(2.5, 4),
+    trail: [],
+  };
+}
+
+for (let i = 0; i < PACKET_COUNT; i++) {
+  const p = spawnPacket();
+  p.progress = rand(0, 0.9);
+  packets.push(p);
+}
+
+// ============================================================
+// DRAWING
+// ============================================================
+
+function drawGrid() {
+  ctx.fillStyle = 'rgba(61,255,192,0.035)';
+  const sp = 50;
+  for (let x = 0; x < W; x += sp) {
+    for (let y = 0; y < H; y += sp) {
+      ctx.beginPath();
+      ctx.arc(x, y, 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawEdges() {
+  edges.forEach(e => {
+    const pa = pos(e.a);
+    const pb = pos(e.b);
+
+    if (e.kind === 'ext') {
+      ctx.setLineDash([3, 7]);
+      ctx.strokeStyle = 'rgba(255,140,66,0.10)';
+      ctx.lineWidth = 0.6;
+    } else if (e.kind === 'orch') {
+      ctx.setLineDash([2, 5]);
+      ctx.strokeStyle = 'rgba(61,255,192,0.06)';
+      ctx.lineWidth = 0.5;
+    } else {
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(180,200,240,0.09)';
+      ctx.lineWidth = 0.7;
+    }
+    ctx.beginPath();
+    ctx.moveTo(pa.x, pa.y);
+    ctx.lineTo(pb.x, pb.y);
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+}
+
+function drawNode(node, t) {
+  const p = pos(node);
+  const breathe = 1 + Math.sin(t * 0.0008 + node.pulsePhase) * 0.1;
+  const s = node.size * breathe;
+
+  // Soft glow
+  const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, s * 4);
+  grad.addColorStop(0, node.color + '20');
+  grad.addColorStop(1, node.color + '00');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, s * 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (node.type === 'orch') {
+    // Diamond shape for orchestration fabric nodes
+    const ds = s * 1.2;
+    ctx.strokeStyle = '#3dffc030';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y - ds);
+    ctx.lineTo(p.x + ds, p.y);
+    ctx.lineTo(p.x, p.y + ds);
+    ctx.lineTo(p.x - ds, p.y);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fillStyle = '#3dffc008';
+    ctx.fill();
+    ctx.fillStyle = '#3dffc050';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, s * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    return;
+  }
+
+  if (node.type === 'external') {
+    // Hex outline
+    const hs = s * 2;
+    ctx.strokeStyle = node.color + '55';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 6;
+      if (i === 0) ctx.moveTo(p.x + Math.cos(a) * hs, p.y + Math.sin(a) * hs);
+      else ctx.lineTo(p.x + Math.cos(a) * hs, p.y + Math.sin(a) * hs);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fillStyle = node.color + '0a';
+    ctx.fill();
+    ctx.fillStyle = node.color + 'aa';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, s * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // Agent dot
+    ctx.fillStyle = node.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.globalAlpha = 0.3;
+    ctx.beginPath();
+    ctx.arc(p.x - s * 0.2, p.y - s * 0.2, s * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // Label
+  ctx.fillStyle = node.color + (node.type === 'external' ? '88' : 'bb');
+  ctx.font = '500 10px "Rajdhani", sans-serif';
+  ctx.textAlign = 'center';
+  const lines = node.label.split('\n');
+  const baseY = node.type === 'external' ? s * 2 + 14 : s + 14;
+  lines.forEach((line, i) => {
+    ctx.fillText(line, p.x, p.y + baseY + i * 12);
+  });
+}
+
+function drawPackets(t) {
+  packets.forEach(pkt => {
+    const fp = pos(pkt.from);
+    const tp = pos(pkt.to);
+    const p = pkt.progress;
+    const x = fp.x + (tp.x - fp.x) * p;
+    const y = fp.y + (tp.y - fp.y) * p;
+
+    pkt.trail.push({ x, y });
+    if (pkt.trail.length > 20) pkt.trail.shift();
+
+    ctx.save();
+
+    // Trail
+    for (let i = 0; i < pkt.trail.length - 1; i++) {
+      const alpha = (i / pkt.trail.length) * 0.35;
+      const s = pkt.size * (0.3 + 0.7 * (i / pkt.trail.length));
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = pkt.color;
+      ctx.beginPath();
+      ctx.arc(pkt.trail[i].x, pkt.trail[i].y, s * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Head
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = pkt.color;
+    ctx.beginPath();
+    ctx.arc(x, y, pkt.size, 0, Math.PI * 2);
+    ctx.fill();
+
+    // White center
+    ctx.globalAlpha = 0.7;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(x, y, pkt.size * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Glow
+    ctx.globalAlpha = 0.15;
+    ctx.fillStyle = pkt.color;
+    ctx.beginPath();
+    ctx.arc(x, y, pkt.size * 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    pkt.progress += pkt.speed;
+    if (pkt.progress >= 1) {
+      Object.assign(pkt, spawnPacket());
+    }
+  });
+}
+
+function drawScanline(t) {
+  const y = (t * 0.01) % H;
+  const grad = ctx.createLinearGradient(0, y - 50, 0, y + 50);
+  grad.addColorStop(0, 'rgba(61,255,192,0)');
+  grad.addColorStop(0.5, 'rgba(61,255,192,0.01)');
+  grad.addColorStop(1, 'rgba(61,255,192,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, y - 50, W, 100);
+}
+
+// ============================================================
+// MAIN LOOP
+// ============================================================
+const t0 = performance.now();
+function frame(now) {
+  const t = now - t0;
+  rotAngle = t * 0.00003; // very slow rotation ~1 rev per 3.5 min
+  ctx.clearRect(0, 0, W, H);
+
+  drawGrid();
+  drawScanline(t);
+  drawEdges();
+  drawPackets(t);
+  orchNodes.forEach(n => drawNode(n, t));
+  externals.forEach(n => drawNode(n, t));
+  agents.forEach(n => drawNode(n, t));
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
