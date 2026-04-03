@@ -23,6 +23,9 @@ canvas{display:block;width:100%;height:100%}
 .brand-back{font-size:10px;color:var(--muted);letter-spacing:.06em;margin-top:4px;transition:color .3s}
 .brand:hover .brand-back{color:var(--accent)}
 
+.fs-btn{position:fixed;bottom:16px;right:18px;z-index:200;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:500;letter-spacing:.1em;padding:6px 12px;cursor:pointer;transition:all .3s;text-transform:uppercase}
+.fs-btn:hover{color:var(--accent);border-color:var(--accent);background:rgba(61,255,192,0.05)}
+
 .title-overlay{position:fixed;bottom:48px;left:0;right:0;text-align:center;z-index:100;pointer-events:none}
 .title-overlay h1{font-family:'Orbitron',sans-serif;font-weight:700;font-size:clamp(22px,3.5vw,42px);color:#fff;letter-spacing:.06em;margin-bottom:6px;text-transform:uppercase}
 .title-overlay p{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:.2em;text-transform:uppercase}
@@ -43,8 +46,8 @@ canvas{display:block;width:100%;height:100%}
   <div><span style="background:#60a5fa"></span>DEVELOPMENT AGENTS</div>
   <div><span style="background:#a78bfa"></span>OPERATIONS AGENTS</div>
   <div><span style="background:#f472b6"></span>LEADERSHIP &amp; STRATEGY AGENTS</div>
-  <div><span style="background:#3dffc0;opacity:.35;border:1px solid #3dffc0"></span>ORCHESTRATION FABRIC</div>
-  <div><span style="background:#ff8c42"></span>USERS, APPLICATIONS &amp; AGENTS</div>
+  <div><span style="background:#3dffc0;opacity:.35;border:1px solid #3dffc0;transform:rotate(45deg);border-radius:0"></span>ORCHESTRATION FABRIC</div>
+  <div><span style="background:#ff8c42"></span>BUSINESS &amp; TECHNOLOGY DOMAINS</div>
 </div>
 
 <div class="title-overlay">
@@ -57,7 +60,7 @@ canvas{display:block;width:100%;height:100%}
 <script>
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
-let W, H, dpr;
+let W, H, dpr, CX, CY, globeR;
 
 function resize() {
   dpr = window.devicePixelRatio || 1;
@@ -68,131 +71,233 @@ function resize() {
   canvas.style.width = W + 'px';
   canvas.style.height = H + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  CX = W * 0.5;
+  CY = H * 0.48;
+  globeR = Math.min(W, H) * 0.22;
 }
 window.addEventListener('resize', resize);
 resize();
 
 function rand(a, b) { return a + Math.random() * (b - a); }
+const TAU = Math.PI * 2;
 
 // ============================================================
-// NODES — fixed positions on screen, only a gentle breathe
+// 3D GLOBE PROJECTION
 // ============================================================
-function makeNode(label, color, hx, hy, size, type) {
+const TILT = 0.35; // tilt angle of globe axis
+let globeRotY = 0; // slow Y-axis rotation
+
+function project3D(lat, lon) {
+  // lat: -PI/2 to PI/2, lon: 0 to 2*PI
+  const cosLat = Math.cos(lat);
+  const sinLat = Math.sin(lat);
+  const cosLon = Math.cos(lon + globeRotY);
+  const sinLon = Math.sin(lon + globeRotY);
+
+  // Sphere coords
+  let x = cosLat * sinLon;
+  let y = sinLat;
+  let z = cosLat * cosLon;
+
+  // Tilt around X axis
+  const cosT = Math.cos(TILT);
+  const sinT = Math.sin(TILT);
+  const y2 = y * cosT - z * sinT;
+  const z2 = y * sinT + z * cosT;
+
   return {
-    label, color, size: size || 7,
-    hx, hy,
-    type: type || 'agent', // 'agent', 'orch', 'external'
-    pulsePhase: rand(0, Math.PI * 2),
+    x: CX + x * globeR,
+    y: CY - y2 * globeR,
+    z: z2,
+    visible: z2 > -0.1 // slightly past equator for smoother transitions
   };
 }
 
-let rotAngle = 0;
-function pos(n) {
-  // Rotate around center of viewport
-  const cx = 0.5, cy = 0.5;
-  const dx = n.hx - cx;
-  const dy = n.hy - cy;
-  const cos = Math.cos(rotAngle);
-  const sin = Math.sin(rotAngle);
-  const rx = cx + dx * cos - dy * sin;
-  const ry = cy + dx * sin + dy * cos;
-  return { x: rx * W, y: ry * H };
+// ============================================================
+// SWARM AGENTS — move on globe surface
+// ============================================================
+function makeAgent(label, color, lat, lon, speed, size) {
+  return {
+    label, color, size: size || 7,
+    lat, lon,
+    latSpeed: rand(-0.00012, 0.00012) * speed,
+    lonSpeed: rand(0.00015, 0.0004) * speed * (Math.random() > 0.5 ? 1 : -1),
+    pulsePhase: rand(0, TAU),
+    type: 'agent',
+  };
 }
 
-// --- Swarm agents: inner cluster ---
 const agents = [
-  makeNode('R-1', '#3dffc0', 0.40, 0.34, 7),
-  makeNode('R-2', '#3dffc0', 0.53, 0.29, 6),
-  makeNode('R-3', '#3dffc0', 0.36, 0.49, 6),
-  makeNode('R-4', '#3dffc0', 0.47, 0.40, 8),
-  makeNode('D-1', '#60a5fa', 0.58, 0.44, 7),
-  makeNode('D-2', '#60a5fa', 0.64, 0.55, 6),
-  makeNode('D-3', '#60a5fa', 0.52, 0.59, 5.5),
-  makeNode('D-4', '#60a5fa', 0.42, 0.63, 6),
-  makeNode('O-1', '#a78bfa', 0.55, 0.50, 6.5),
-  makeNode('O-2', '#a78bfa', 0.37, 0.42, 7),
-  makeNode('O-3', '#a78bfa', 0.61, 0.36, 6),
-  makeNode('L-1', '#f472b6', 0.45, 0.47, 7),
-  makeNode('L-2', '#f472b6', 0.49, 0.54, 6),
-  makeNode('L-3', '#f472b6', 0.56, 0.32, 6.5),
+  // Research agents
+  makeAgent('ANALYST',     '#3dffc0',  0.4,  0.5, 1.0, 7),
+  makeAgent('CRAWLER',     '#3dffc0', -0.3,  1.8, 0.8, 6),
+  makeAgent('INDEXER',     '#3dffc0',  0.7,  3.2, 1.2, 6),
+  makeAgent('SCANNER',     '#3dffc0', -0.6,  4.5, 0.9, 7),
+  makeAgent('SURVEYOR',    '#3dffc0',  0.1,  5.5, 1.1, 5.5),
+  // Development agents
+  makeAgent('BUILDER',     '#60a5fa',  0.5,  1.2, 1.0, 7),
+  makeAgent('COMPILER',    '#60a5fa', -0.4,  2.8, 0.7, 6),
+  makeAgent('DEPLOYER',    '#60a5fa',  0.2,  4.0, 1.3, 6.5),
+  makeAgent('TESTER',      '#60a5fa', -0.7,  5.8, 0.9, 6),
+  makeAgent('DEBUGGER',    '#60a5fa',  0.6,  0.8, 1.0, 5.5),
+  // Operations agents
+  makeAgent('MONITOR',     '#a78bfa', -0.2,  0.3, 0.8, 7),
+  makeAgent('SCHEDULER',   '#a78bfa',  0.8,  2.0, 1.1, 6),
+  makeAgent('ALLOCATOR',   '#a78bfa', -0.5,  3.5, 0.9, 6.5),
+  makeAgent('GUARDIAN',    '#a78bfa',  0.3,  5.0, 1.0, 6),
+  // Leadership & Strategy agents
+  makeAgent('STRATEGIST',  '#f472b6',  0.0,  1.0, 0.6, 8),
+  makeAgent('DIRECTOR',    '#f472b6',  0.5,  3.8, 0.7, 7),
+  makeAgent('PLANNER',     '#f472b6', -0.3,  5.2, 0.5, 7),
+  makeAgent('ADVISOR',     '#f472b6',  0.7,  0.2, 0.8, 6.5),
 ];
 
-// --- Orchestration fabric: distributed between swarm & externals ---
+// Update agent positions
+function updateAgents(dt) {
+  agents.forEach(a => {
+    a.lon += a.lonSpeed * dt;
+    a.lat += a.latSpeed * dt;
+    // Bounce latitude at poles
+    if (a.lat > 1.2) { a.lat = 1.2; a.latSpeed *= -1; }
+    if (a.lat < -1.2) { a.lat = -1.2; a.latSpeed *= -1; }
+  });
+}
+
+function agentPos(a) {
+  return project3D(a.lat, a.lon);
+}
+
+// ============================================================
+// ORCHESTRATION FABRIC — constellation ring around globe
+// ============================================================
+const orchRadius = globeR * 1.65;
+function makeOrch(label, angle) {
+  return {
+    label: label || '', color: '#3dffc0', size: 4.5,
+    angle, type: 'orch',
+    pulsePhase: rand(0, TAU),
+  };
+}
+
 const orchNodes = [
-  makeNode('', '#3dffc0', 0.26, 0.30, 4, 'orch'),
-  makeNode('', '#3dffc0', 0.73, 0.31, 4, 'orch'),
-  makeNode('', '#3dffc0', 0.78, 0.58, 4, 'orch'),
-  makeNode('', '#3dffc0', 0.23, 0.57, 4, 'orch'),
-  makeNode('', '#3dffc0', 0.50, 0.19, 4, 'orch'),
-  makeNode('', '#3dffc0', 0.50, 0.73, 4, 'orch'),
-  makeNode('', '#3dffc0', 0.73, 0.70, 4, 'orch'),
-  makeNode('', '#3dffc0', 0.27, 0.70, 4, 'orch'),
+  makeOrch('ROUTE',    0),
+  makeOrch('SYNC',     TAU / 10),
+  makeOrch('BALANCE',  TAU * 2 / 10),
+  makeOrch('QUEUE',    TAU * 3 / 10),
+  makeOrch('DISPATCH', TAU * 4 / 10),
+  makeOrch('RELAY',    TAU * 5 / 10),
+  makeOrch('BRIDGE',   TAU * 6 / 10),
+  makeOrch('MESH',     TAU * 7 / 10),
+  makeOrch('GATE',     TAU * 8 / 10),
+  makeOrch('LINK',     TAU * 9 / 10),
 ];
 
-// --- External entities: users, apps, agents on the periphery ---
+function orchPos(o) {
+  const r = Math.min(W, H) * 0.36;
+  return {
+    x: CX + Math.cos(o.angle) * r,
+    y: CY + Math.sin(o.angle) * r * 0.7, // slight ellipse for perspective
+  };
+}
+
+// ============================================================
+// EXTERNAL — business & technology domains
+// ============================================================
+function makeExt(label, angle, size) {
+  return {
+    label, color: '#ff8c42', size: size || 5.5,
+    angle, type: 'external',
+    pulsePhase: rand(0, TAU),
+  };
+}
+
 const externals = [
-  makeNode('EXECUTIVE',      '#ff8c42', 0.11, 0.18, 5.5, 'external'),
-  makeNode('RESEARCHER',     '#ff8c42', 0.87, 0.20, 5.5, 'external'),
-  makeNode('BUSINESS\nAPP',  '#ff8c42', 0.91, 0.60, 5.5, 'external'),
-  makeNode('DEVELOPER',      '#ff8c42', 0.09, 0.66, 5.5, 'external'),
-  makeNode('ORG\nTEAM',      '#ff8c42', 0.16, 0.42, 5.5, 'external'),
-  makeNode('SCIENTIST',      '#ff8c42', 0.84, 0.78, 5.5, 'external'),
+  makeExt('EXECUTIVE',       0, 6),
+  makeExt('DEVELOPER',       TAU / 12, 5.5),
+  makeExt('DATA\nSCIENTIST', TAU * 2 / 12, 5.5),
+  makeExt('PRODUCT\nTEAM',   TAU * 3 / 12, 6),
+  makeExt('ENTERPRISE\nAPP', TAU * 4 / 12, 5.5),
+  makeExt('SECURITY\nTEAM',  TAU * 5 / 12, 5.5),
+  makeExt('RESEARCHER',      TAU * 6 / 12, 6),
+  makeExt('PARTNER\nORG',    TAU * 7 / 12, 5.5),
+  makeExt('CUSTOMER',        TAU * 8 / 12, 6),
+  makeExt('COMPLIANCE',      TAU * 9 / 12, 5.5),
+  makeExt('OPERATIONS\nTEAM',TAU * 10 / 12, 5.5),
+  makeExt('CLOUD\nPLATFORM', TAU * 11 / 12, 5.5),
 ];
+
+function extPos(e) {
+  const r = Math.min(W, H) * 0.46;
+  return {
+    x: CX + Math.cos(e.angle) * r,
+    y: CY + Math.sin(e.angle) * r * 0.75,
+  };
+}
 
 // ============================================================
-// EDGES
+// EDGES — dynamic based on current positions
 // ============================================================
-const edges = [];
 
-// Agent-to-agent (swarm internal mesh)
-const swarmPairs = [
-  [0,1],[0,3],[1,3],[2,3],[3,4],[4,5],[4,8],[5,6],
-  [6,7],[7,2],[9,2],[9,0],[10,1],[10,4],[8,5],[8,10],
-  [6,9],[7,8],[2,7],[0,9],[1,10],
-  [11,3],[11,9],[11,12],[12,6],[12,8],[12,7],
-  [13,1],[13,10],[13,3],[11,2],[13,4],
-];
-swarmPairs.forEach(([i,j]) => edges.push({ a: agents[i], b: agents[j], kind: 'swarm' }));
+// Orch-to-orch ring
+const orchEdges = [];
+for (let i = 0; i < orchNodes.length; i++) {
+  orchEdges.push([i, (i + 1) % orchNodes.length]);
+  if (i % 2 === 0) orchEdges.push([i, (i + 3) % orchNodes.length]);
+}
 
-// Orch-to-agent (fabric connects into swarm)
-const orchToAgent = [
-  [0, [0,9]],   [1, [1,10]],  [2, [5,4]],   [3, [2,9]],
-  [4, [0,1,3,13]], [5, [6,7,12]],   [6, [5,8]],   [7, [7,2,11]],
-];
-orchToAgent.forEach(([oi, ais]) => {
-  ais.forEach(ai => edges.push({ a: orchNodes[oi], b: agents[ai], kind: 'orch' }));
-});
-
-// Orch-to-external (fabric bridges to outside)
+// Orch-to-external mapping
 const orchToExt = [
-  [0, [0,4]], [1, [1]],   [2, [2]],
-  [3, [3,4]], [4, [0,1]], [5, [5,3]],
-  [6, [2,5]], [7, [3]],
+  [0, [0,1]], [1, [1,2]], [2, [2,3]], [3, [3,4]], [4, [4,5]],
+  [5, [6,7]], [6, [7,8]], [7, [8,9]], [8, [9,10]], [9, [10,11]],
 ];
-orchToExt.forEach(([oi, eis]) => {
-  eis.forEach(ei => edges.push({ a: orchNodes[oi], b: externals[ei], kind: 'ext' }));
-});
-
-// Orch-to-orch mesh (the fabric itself)
-const orchMesh = [[0,1],[0,3],[0,4],[1,2],[1,4],[2,6],[3,7],[5,7],[5,6],[6,2],[7,3],[4,1]];
-orchMesh.forEach(([i,j]) => edges.push({ a: orchNodes[i], b: orchNodes[j], kind: 'orch' }));
 
 // ============================================================
-// DATA PACKETS — travel along edges with purpose
+// DATA PACKETS
 // ============================================================
 const packets = [];
-const PACKET_COUNT = 16;
+const PACKET_COUNT = 36;
+
+function getRandomAgentPair() {
+  const i = Math.floor(Math.random() * agents.length);
+  let j = Math.floor(Math.random() * (agents.length - 1));
+  if (j >= i) j++;
+  return [agents[i], agents[j]];
+}
+
+function getRandomOrchPair() {
+  const i = Math.floor(Math.random() * orchNodes.length);
+  return [orchNodes[i], agents[Math.floor(Math.random() * agents.length)]];
+}
 
 function spawnPacket() {
-  const edge = edges[Math.floor(Math.random() * edges.length)];
-  const forward = Math.random() > 0.35;
+  const r = Math.random();
+  let from, to, color;
+
+  if (r < 0.45) {
+    // Agent to agent (swarm internal)
+    const [a, b] = getRandomAgentPair();
+    from = a; to = b;
+    color = a.color;
+  } else if (r < 0.75) {
+    // Orch to agent
+    const [o, a] = getRandomOrchPair();
+    from = Math.random() > 0.5 ? o : a;
+    to = from === o ? a : o;
+    color = '#3dffc0';
+  } else {
+    // Orch to external
+    const oi = Math.floor(Math.random() * orchNodes.length);
+    const ei = Math.floor(Math.random() * externals.length);
+    from = orchNodes[oi]; to = externals[ei];
+    if (Math.random() > 0.5) { const tmp = from; from = to; to = tmp; }
+    color = '#ff8c42';
+  }
+
   return {
-    from: forward ? edge.a : edge.b,
-    to: forward ? edge.b : edge.a,
-    color: edge.kind === 'ext' ? '#ff8c42' : edge.kind === 'orch' ? '#3dffc0' : edge.a.color,
+    from, to, color,
     progress: 0,
-    speed: rand(0.0015, 0.003),
-    size: rand(2.5, 4),
+    speed: rand(0.0006, 0.0015),
+    size: rand(2, 4),
     trail: [],
   };
 }
@@ -203,52 +308,164 @@ for (let i = 0; i < PACKET_COUNT; i++) {
   packets.push(p);
 }
 
+function getNodeScreenPos(node) {
+  if (node.type === 'agent') return agentPos(node);
+  if (node.type === 'orch') return orchPos(node);
+  return extPos(node);
+}
+
 // ============================================================
 // DRAWING
 // ============================================================
 
-function drawGrid() {
-  ctx.fillStyle = 'rgba(61,255,192,0.035)';
-  const sp = 50;
-  for (let x = 0; x < W; x += sp) {
-    for (let y = 0; y < H; y += sp) {
-      ctx.beginPath();
-      ctx.arc(x, y, 0.6, 0, Math.PI * 2);
-      ctx.fill();
+function drawGlobe(t) {
+  ctx.save();
+
+  // Draw latitude lines
+  const latCount = 7;
+  for (let i = 0; i <= latCount; i++) {
+    const lat = -Math.PI / 2 + (Math.PI / latCount) * i;
+    ctx.beginPath();
+    let started = false;
+    for (let j = 0; j <= 72; j++) {
+      const lon = (TAU / 72) * j;
+      const p = project3D(lat, lon);
+      if (p.visible) {
+        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+        else ctx.lineTo(p.x, p.y);
+      } else {
+        started = false;
+      }
     }
+    ctx.strokeStyle = 'rgba(61,255,192,0.04)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
   }
+
+  // Draw longitude lines
+  const lonCount = 12;
+  for (let i = 0; i < lonCount; i++) {
+    const lon = (TAU / lonCount) * i;
+    ctx.beginPath();
+    let started = false;
+    for (let j = 0; j <= 36; j++) {
+      const lat = -Math.PI / 2 + (Math.PI / 36) * j;
+      const p = project3D(lat, lon);
+      if (p.visible) {
+        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+        else ctx.lineTo(p.x, p.y);
+      } else {
+        started = false;
+      }
+    }
+    ctx.strokeStyle = 'rgba(61,255,192,0.04)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  }
+
+  // Globe outline circle
+  ctx.beginPath();
+  ctx.arc(CX, CY, globeR, 0, TAU);
+  ctx.strokeStyle = 'rgba(61,255,192,0.06)';
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+
+  ctx.restore();
 }
 
-function drawEdges() {
-  edges.forEach(e => {
-    const pa = pos(e.a);
-    const pb = pos(e.b);
-
-    if (e.kind === 'ext') {
-      ctx.setLineDash([3, 7]);
-      ctx.strokeStyle = 'rgba(255,140,66,0.10)';
-      ctx.lineWidth = 0.6;
-    } else if (e.kind === 'orch') {
-      ctx.setLineDash([2, 5]);
-      ctx.strokeStyle = 'rgba(61,255,192,0.06)';
-      ctx.lineWidth = 0.5;
-    } else {
-      ctx.setLineDash([]);
-      ctx.strokeStyle = 'rgba(180,200,240,0.09)';
-      ctx.lineWidth = 0.7;
-    }
+function drawOrchConstellation(t) {
+  // Draw orch ring edges
+  ctx.save();
+  orchEdges.forEach(([i, j]) => {
+    const pa = orchPos(orchNodes[i]);
+    const pb = orchPos(orchNodes[j]);
+    ctx.setLineDash([2, 5]);
+    ctx.strokeStyle = 'rgba(61,255,192,0.07)';
+    ctx.lineWidth = 0.5;
     ctx.beginPath();
     ctx.moveTo(pa.x, pa.y);
     ctx.lineTo(pb.x, pb.y);
     ctx.stroke();
   });
   ctx.setLineDash([]);
+
+  // Draw orch-to-agent edges (connect to nearest visible agents)
+  orchNodes.forEach(o => {
+    const op = orchPos(o);
+    // Connect to 2-3 nearest visible agents
+    const visible = agents.filter(a => agentPos(a).z > 0);
+    const sorted = visible.map(a => ({ a, d: Math.hypot(agentPos(a).x - op.x, agentPos(a).y - op.y) }))
+      .sort((a, b) => a.d - b.d).slice(0, 2);
+    sorted.forEach(({ a }) => {
+      const ap = agentPos(a);
+      ctx.setLineDash([2, 6]);
+      ctx.strokeStyle = 'rgba(61,255,192,0.04)';
+      ctx.lineWidth = 0.4;
+      ctx.beginPath();
+      ctx.moveTo(op.x, op.y);
+      ctx.lineTo(ap.x, ap.y);
+      ctx.stroke();
+    });
+  });
+  ctx.setLineDash([]);
+
+  // Draw orch-to-external edges
+  orchToExt.forEach(([oi, eis]) => {
+    const op = orchPos(orchNodes[oi]);
+    eis.forEach(ei => {
+      const ep = extPos(externals[ei]);
+      ctx.setLineDash([3, 7]);
+      ctx.strokeStyle = 'rgba(255,140,66,0.06)';
+      ctx.lineWidth = 0.4;
+      ctx.beginPath();
+      ctx.moveTo(op.x, op.y);
+      ctx.lineTo(ep.x, ep.y);
+      ctx.stroke();
+    });
+  });
+  ctx.setLineDash([]);
+
+  ctx.restore();
 }
 
-function drawNode(node, t) {
-  const p = pos(node);
+function drawSwarmEdges() {
+  // Draw edges between nearby visible agents
+  ctx.save();
+  for (let i = 0; i < agents.length; i++) {
+    const pi = agentPos(agents[i]);
+    if (pi.z < 0) continue;
+    for (let j = i + 1; j < agents.length; j++) {
+      const pj = agentPos(agents[j]);
+      if (pj.z < 0) continue;
+      const d = Math.hypot(pi.x - pj.x, pi.y - pj.y);
+      if (d < globeR * 1.2) {
+        const alpha = Math.max(0, 0.12 - (d / (globeR * 1.2)) * 0.12);
+        ctx.strokeStyle = `rgba(180,200,240,${alpha})`;
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        ctx.moveTo(pi.x, pi.y);
+        ctx.lineTo(pj.x, pj.y);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function drawNode(pos, node, t) {
   const breathe = 1 + Math.sin(t * 0.0008 + node.pulsePhase) * 0.1;
   const s = node.size * breathe;
+  const p = pos;
+
+  // Depth fade for agents on globe
+  let depthAlpha = 1;
+  if (node.type === 'agent' && p.z !== undefined) {
+    depthAlpha = Math.max(0.15, (p.z + 0.1) / 1.1);
+    if (p.z < -0.1) return; // hidden behind globe
+  }
+
+  ctx.save();
+  ctx.globalAlpha = depthAlpha;
 
   // Soft glow
   const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, s * 4);
@@ -256,12 +473,12 @@ function drawNode(node, t) {
   grad.addColorStop(1, node.color + '00');
   ctx.fillStyle = grad;
   ctx.beginPath();
-  ctx.arc(p.x, p.y, s * 4, 0, Math.PI * 2);
+  ctx.arc(p.x, p.y, s * 4, 0, TAU);
   ctx.fill();
 
   if (node.type === 'orch') {
-    // Diamond shape for orchestration fabric nodes
-    const ds = s * 1.2;
+    // Diamond
+    const ds = s * 1.4;
     ctx.strokeStyle = '#3dffc030';
     ctx.lineWidth = 0.8;
     ctx.beginPath();
@@ -273,18 +490,25 @@ function drawNode(node, t) {
     ctx.stroke();
     ctx.fillStyle = '#3dffc008';
     ctx.fill();
-    ctx.fillStyle = '#3dffc050';
+    ctx.fillStyle = '#3dffc060';
     ctx.beginPath();
-    ctx.arc(p.x, p.y, s * 0.3, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, s * 0.35, 0, TAU);
     ctx.fill();
-    return;
-  }
-
-  if (node.type === 'external') {
+    // Node label
+    ctx.fillStyle = '#3dffc0cc';
+    ctx.font = '700 13px "Rajdhani", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(node.label, p.x, p.y + ds + 14);
+    // "ENTERPRISE ORCHESTRATION" subtitle
+    ctx.fillStyle = '#3dffc055';
+    ctx.font = '600 9px "Rajdhani", sans-serif';
+    ctx.fillText('ENTERPRISE', p.x, p.y + ds + 26);
+    ctx.fillText('ORCHESTRATION', p.x, p.y + ds + 36);
+  } else if (node.type === 'external') {
     // Hex outline
-    const hs = s * 2;
-    ctx.strokeStyle = node.color + '55';
-    ctx.lineWidth = 1;
+    const hs = s * 2.5;
+    ctx.strokeStyle = node.color + '66';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
     for (let i = 0; i < 6; i++) {
       const a = (Math.PI / 3) * i - Math.PI / 6;
@@ -293,80 +517,91 @@ function drawNode(node, t) {
     }
     ctx.closePath();
     ctx.stroke();
-    ctx.fillStyle = node.color + '0a';
+    ctx.fillStyle = node.color + '0c';
     ctx.fill();
-    ctx.fillStyle = node.color + 'aa';
+    ctx.fillStyle = node.color + 'bb';
     ctx.beginPath();
-    ctx.arc(p.x, p.y, s * 0.5, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, s * 0.6, 0, TAU);
     ctx.fill();
+    // Label — bold and prominent
+    ctx.fillStyle = node.color + 'ee';
+    ctx.font = '700 14px "Rajdhani", sans-serif';
+    ctx.textAlign = 'center';
+    const lines = node.label.split('\n');
+    lines.forEach((line, i) => {
+      ctx.fillText(line, p.x, p.y + hs + 16 + i * 15);
+    });
   } else {
-    // Agent dot
+    // Agent dot on globe
     ctx.fillStyle = node.color;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, s, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, s, 0, TAU);
     ctx.fill();
+    // Highlight
     ctx.fillStyle = '#ffffff';
-    ctx.globalAlpha = 0.3;
+    ctx.globalAlpha = depthAlpha * 0.3;
     ctx.beginPath();
-    ctx.arc(p.x - s * 0.2, p.y - s * 0.2, s * 0.3, 0, Math.PI * 2);
+    ctx.arc(p.x - s * 0.2, p.y - s * 0.2, s * 0.3, 0, TAU);
     ctx.fill();
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = depthAlpha;
+    // Label
+    ctx.fillStyle = node.color + 'ee';
+    ctx.font = '700 10px "Orbitron", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(node.label, p.x, p.y + s + 14);
   }
 
-  // Label
-  ctx.fillStyle = node.color + (node.type === 'external' ? '88' : 'bb');
-  ctx.font = '500 10px "Rajdhani", sans-serif';
-  ctx.textAlign = 'center';
-  const lines = node.label.split('\n');
-  const baseY = node.type === 'external' ? s * 2 + 14 : s + 14;
-  lines.forEach((line, i) => {
-    ctx.fillText(line, p.x, p.y + baseY + i * 12);
-  });
+  ctx.restore();
 }
 
 function drawPackets(t) {
   packets.forEach(pkt => {
-    const fp = pos(pkt.from);
-    const tp = pos(pkt.to);
+    const fp = getNodeScreenPos(pkt.from);
+    const tp = getNodeScreenPos(pkt.to);
+
+    // Skip if either endpoint is behind globe
+    if (pkt.from.type === 'agent' && fp.z < -0.1) { pkt.progress = 1; return; }
+    if (pkt.to.type === 'agent' && tp.z < -0.1) { pkt.progress = 1; return; }
+
     const p = pkt.progress;
     const x = fp.x + (tp.x - fp.x) * p;
     const y = fp.y + (tp.y - fp.y) * p;
 
     pkt.trail.push({ x, y });
-    if (pkt.trail.length > 20) pkt.trail.shift();
+    if (pkt.trail.length > 18) pkt.trail.shift();
 
     ctx.save();
 
     // Trail
     for (let i = 0; i < pkt.trail.length - 1; i++) {
-      const alpha = (i / pkt.trail.length) * 0.35;
+      const alpha = (i / pkt.trail.length) * 0.3;
       const s = pkt.size * (0.3 + 0.7 * (i / pkt.trail.length));
       ctx.globalAlpha = alpha;
       ctx.fillStyle = pkt.color;
       ctx.beginPath();
-      ctx.arc(pkt.trail[i].x, pkt.trail[i].y, s * 0.5, 0, Math.PI * 2);
+      ctx.arc(pkt.trail[i].x, pkt.trail[i].y, s * 0.5, 0, TAU);
       ctx.fill();
     }
 
     // Head
-    ctx.globalAlpha = 0.9;
+    ctx.globalAlpha = 0.85;
     ctx.fillStyle = pkt.color;
     ctx.beginPath();
-    ctx.arc(x, y, pkt.size, 0, Math.PI * 2);
+    ctx.arc(x, y, pkt.size, 0, TAU);
     ctx.fill();
 
-    // White center
-    ctx.globalAlpha = 0.7;
+    // White core
+    ctx.globalAlpha = 0.6;
     ctx.fillStyle = '#fff';
     ctx.beginPath();
-    ctx.arc(x, y, pkt.size * 0.4, 0, Math.PI * 2);
+    ctx.arc(x, y, pkt.size * 0.35, 0, TAU);
     ctx.fill();
 
     // Glow
-    ctx.globalAlpha = 0.15;
+    ctx.globalAlpha = 0.12;
     ctx.fillStyle = pkt.color;
     ctx.beginPath();
-    ctx.arc(x, y, pkt.size * 3, 0, Math.PI * 2);
+    ctx.arc(x, y, pkt.size * 3, 0, TAU);
     ctx.fill();
 
     ctx.restore();
@@ -378,36 +613,81 @@ function drawPackets(t) {
   });
 }
 
+function drawGrid() {
+  ctx.fillStyle = 'rgba(61,255,192,0.025)';
+  const sp = 50;
+  for (let x = 0; x < W; x += sp) {
+    for (let y = 0; y < H; y += sp) {
+      ctx.beginPath();
+      ctx.arc(x, y, 0.5, 0, TAU);
+      ctx.fill();
+    }
+  }
+}
+
 function drawScanline(t) {
-  const y = (t * 0.01) % H;
-  const grad = ctx.createLinearGradient(0, y - 50, 0, y + 50);
+  const y = (t * 0.008) % H;
+  const grad = ctx.createLinearGradient(0, y - 60, 0, y + 60);
   grad.addColorStop(0, 'rgba(61,255,192,0)');
-  grad.addColorStop(0.5, 'rgba(61,255,192,0.01)');
+  grad.addColorStop(0.5, 'rgba(61,255,192,0.012)');
   grad.addColorStop(1, 'rgba(61,255,192,0)');
   ctx.fillStyle = grad;
-  ctx.fillRect(0, y - 50, W, 100);
+  ctx.fillRect(0, y - 60, W, 120);
 }
 
 // ============================================================
 // MAIN LOOP
 // ============================================================
-const t0 = performance.now();
+let lastTime = performance.now();
 function frame(now) {
-  const t = now - t0;
-  rotAngle = t * 0.00003; // very slow rotation ~1 rev per 3.5 min
+  const dt = now - lastTime;
+  lastTime = now;
+  const t = now;
+
+  // Slow globe rotation
+  globeRotY += 0.00008 * dt;
+
+  // Update agent positions on globe
+  updateAgents(dt);
+
+  // Recalculate globe radius on each frame (in case of resize)
+  globeR = Math.min(W, H) * 0.22;
+
   ctx.clearRect(0, 0, W, H);
 
   drawGrid();
   drawScanline(t);
-  drawEdges();
+  drawGlobe(t);
+  drawSwarmEdges();
+  drawOrchConstellation(t);
+
+  // Draw packets below nodes
   drawPackets(t);
-  orchNodes.forEach(n => drawNode(n, t));
-  externals.forEach(n => drawNode(n, t));
-  agents.forEach(n => drawNode(n, t));
+
+  // Draw agents (sorted by depth — farther agents drawn first)
+  const sortedAgents = agents.slice().sort((a, b) => agentPos(a).z - agentPos(b).z);
+  sortedAgents.forEach(a => drawNode(agentPos(a), a, t));
+
+  // Draw orch nodes
+  orchNodes.forEach(o => drawNode(orchPos(o), o, t));
+
+  // Draw externals
+  externals.forEach(e => drawNode(extPos(e), e, t));
 
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+// Fullscreen toggle with F key
+document.addEventListener('keydown', e => {
+  if (e.key === 'f' || e.key === 'F') {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen();
+    }
+  }
+});
 </script>
 </body>
 </html>
