@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agentic Swarm Intelligence - Garden Insight</title>
+<title>The Agentic Enterprise - Garden Insight</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -16,27 +16,53 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg)}
 body{font-family:'Rajdhani',sans-serif;color:var(--text)}
 canvas{display:block;width:100%;height:100%}
 
-.brand{position:fixed;top:20px;left:22px;z-index:200;text-decoration:none;display:flex;flex-direction:column;gap:2px;transition:opacity .3s;opacity:.85}
+.brand{position:fixed;top:12px;left:14px;z-index:200;text-decoration:none;display:flex;flex-direction:column;gap:1px;transition:opacity .3s;opacity:.85}
 .brand:hover{opacity:1}
-.brand-name{font-family:'Orbitron',sans-serif;font-weight:700;font-size:18px;color:#fff;letter-spacing:.04em;line-height:1}
-.brand-sub{font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:500;color:var(--accent);letter-spacing:.18em;text-transform:uppercase}
-.brand-back{font-size:10px;color:var(--muted);letter-spacing:.06em;margin-top:4px;transition:color .3s}
+.brand-logo{display:flex;align-items:flex-end;gap:0;line-height:1}
+.brand-garden{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:20px;background:linear-gradient(180deg,#5a8a28,#8ec440);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.brand-tree{margin:0 -1px 1px;flex-shrink:0}
+.brand-insight{font-family:'Rajdhani',sans-serif;font-weight:300;font-size:20px;color:#b0bac8}
+.brand-sub{font-family:'Rajdhani',sans-serif;font-size:8px;font-weight:500;color:var(--accent);letter-spacing:.18em;text-transform:uppercase}
+.brand-back{font-size:8px;color:var(--muted);letter-spacing:.06em;margin-top:2px;transition:color .3s}
 .brand:hover .brand-back{color:var(--accent)}
 
-.fs-btn{position:fixed;bottom:16px;right:18px;z-index:200;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:500;letter-spacing:.1em;padding:6px 12px;cursor:pointer;transition:all .3s;text-transform:uppercase}
+.fs-btn{position:fixed;bottom:10px;right:12px;z-index:200;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:9px;font-weight:500;letter-spacing:.1em;padding:4px 10px;cursor:pointer;transition:all .3s;text-transform:uppercase}
 .fs-btn:hover{color:var(--accent);border-color:var(--accent);background:rgba(61,255,192,0.05)}
 
-.title-overlay{position:fixed;bottom:48px;left:0;right:0;text-align:center;z-index:100;pointer-events:none}
-.title-overlay h1{font-family:'Orbitron',sans-serif;font-weight:700;font-size:clamp(22px,3.5vw,42px);color:#fff;letter-spacing:.06em;margin-bottom:6px;text-transform:uppercase}
-.title-overlay p{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:.2em;text-transform:uppercase}
+.title-overlay{position:fixed;bottom:24px;left:0;right:0;text-align:center;z-index:100;pointer-events:none}
+.title-overlay h1{font-family:'Orbitron',sans-serif;font-weight:700;font-size:clamp(14px,2.2vw,28px);color:#fff;letter-spacing:.06em;margin-bottom:3px;text-transform:uppercase}
+.title-overlay p{font-family:'Rajdhani',sans-serif;font-size:9px;font-weight:500;color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
 
-.legend{position:fixed;top:16px;right:18px;z-index:100;font-family:'Rajdhani',sans-serif;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.1em;text-align:right;line-height:2}
-.legend span{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.legend{position:fixed;top:10px;right:12px;z-index:100;font-family:'Rajdhani',sans-serif;font-weight:500;font-size:8px;color:var(--muted);letter-spacing:.08em;text-align:right;line-height:1.9}
+.legend span{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+/* Use-case domain buttons */
+.domains{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:200;display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow-y:auto}
+.domain-btn{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-left:2px solid var(--accent);color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:600;letter-spacing:.04em;padding:6px 10px;cursor:pointer;transition:all .3s;text-align:left;white-space:nowrap;text-transform:uppercase}
+.domain-btn:hover{color:var(--accent);border-color:var(--accent);background:rgba(61,255,192,0.04)}
+.domain-btn.active{color:#fff;border-color:var(--accent);border-left-width:3px;background:rgba(61,255,192,0.08)}
+.domain-btn .domain-sub{display:block;font-size:8px;font-weight:400;color:var(--muted);letter-spacing:.06em;margin-top:1px;text-transform:none}
+
+/* Output panel (right side) */
+.scenario-right{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:150;pointer-events:none;display:flex;flex-direction:column;gap:8px;opacity:0;transition:opacity .4s}
+.scenario-right.visible{opacity:1}
+.scenario-item{font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:600;padding:5px 10px;border-radius:2px;letter-spacing:.04em;text-transform:uppercase}
+.scenario-item.output{color:var(--accent);border:1px solid rgba(61,255,192,0.25);background:rgba(61,255,192,0.06)}
 </style>
 </head>
 <body>
 <a href="../" class="brand">
-  <span class="brand-name">Garden Insight</span>
+  <div class="brand-logo">
+    <span class="brand-garden">Garden</span>
+    <svg class="brand-tree" viewBox="0 0 20 30" width="14" height="20">
+      <line x1="10" y1="28" x2="10" y2="5" stroke="#5cb85c" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="10" y1="5" x2="4" y2="0" stroke="#5cb85c" stroke-width="1.3" stroke-linecap="round"/>
+      <line x1="10" y1="5" x2="16" y2="0" stroke="#5cb85c" stroke-width="1.3" stroke-linecap="round"/>
+      <line x1="10" y1="13" x2="5" y2="7" stroke="#5cb85c" stroke-width="1.1" stroke-linecap="round"/>
+      <line x1="10" y1="13" x2="15" y2="7" stroke="#5cb85c" stroke-width="1.1" stroke-linecap="round"/>
+    </svg>
+    <span class="brand-insight">nsight</span>
+  </div>
   <span class="brand-sub">Sovereign Insight From Your Data</span>
   <span class="brand-back">&larr; back to home</span>
 </a>
@@ -50,14 +76,24 @@ canvas{display:block;width:100%;height:100%}
   <div><span style="background:#ff8c42"></span>BUSINESS &amp; TECHNOLOGY DOMAINS</div>
 </div>
 
+<div class="domains" id="domains"></div>
+<div class="scenario-right" id="scenarioRight"></div>
+
 <div class="title-overlay">
-  <h1>Agentic Swarm Intelligence</h1>
-  <p>Autonomous coordination &middot; Sovereign execution</p>
+  <h1>The Agentic Enterprise</h1>
+  <p>Autonomous coordination &middot; Sovereign execution &middot; Individual to enterprise in scope</p>
 </div>
 
+<button class="fs-btn" onclick="toggleFS()">FULLSCREEN</button>
 <canvas id="c"></canvas>
 
 <script>
+function toggleFS() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+  else document.exitFullscreen();
+}
+document.addEventListener('keydown', e => { if (e.key==='f'||e.key==='F') toggleFS(); });
+
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 let W, H, dpr, CX, CY, globeR;
@@ -71,365 +107,704 @@ function resize() {
   canvas.style.width = W + 'px';
   canvas.style.height = H + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  CX = W * 0.5;
-  CY = H * 0.48;
-  globeR = Math.min(W, H) * 0.22;
+  CX = W * 0.5 + 40;
+  CY = H * 0.46;
+  globeR = Math.min(W, H) * 0.16;
 }
 window.addEventListener('resize', resize);
 resize();
 
 function rand(a, b) { return a + Math.random() * (b - a); }
+function lerp(a, b, t) { return a + (b - a) * t; }
 const TAU = Math.PI * 2;
+
+// ============================================================
+// USE-CASE DOMAINS
+// ============================================================
+const useCases = [
+  {
+    id: 'product', name: 'Agent-First Product\nLife Cycle',
+    operators: ['Product Manager', 'UX Designer', 'Dev Team', 'QA Engineer'],
+    actions: ['Requirements Analysis', 'Design Synthesis', 'Code Generation', 'Test Orchestration'],
+    outputs: ['Product Spec', 'UI Prototype', 'Deployed Feature', 'Quality Report',
+      'Release Notes', 'API Contract', 'Test Suite', 'Architecture Diagram',
+      'Sprint Backlog', 'Component Library', 'CI Pipeline', 'Migration Script',
+      'Performance Baseline', 'Accessibility Audit', 'Design System Update'],
+    relevantAgents: ['BUILDER','COMPILER','TESTER','DEPLOYER','PLANNER','DEBUGGER'],
+  },
+  {
+    id: 'research', name: 'Continuous Research\nAssistant',
+    operators: ['Data Scientist', 'Research Lead', 'Analyst'],
+    actions: ['Literature Scan', 'Data Ingestion', 'Pattern Discovery', 'Insight Synthesis'],
+    outputs: ['Research Brief', 'Data Model', 'Trend Report', 'Executive Summary',
+      'Citation Graph', 'Knowledge Map', 'Hypothesis Set', 'Dataset Catalog',
+      'Benchmark Report', 'Anomaly Digest', 'Correlation Matrix', 'Survey Results',
+      'Competitive Landscape', 'Patent Analysis', 'Methodology Review'],
+    relevantAgents: ['ANALYST','CRAWLER','INDEXER','SCANNER','SURVEYOR','ADVISOR'],
+  },
+  {
+    id: 'executive', name: 'Executive Decision\nMaking & Strategy',
+    operators: ['CEO', 'Board Advisor', 'Strategy Team', 'CFO'],
+    actions: ['Market Analysis', 'Risk Assessment', 'Scenario Modeling', 'Portfolio Review'],
+    outputs: ['Strategy Memo', 'Risk Matrix', 'Decision Brief', 'Investment Plan',
+      'Board Deck', 'M&A Scorecard', 'OKR Dashboard', 'Budget Forecast',
+      'Org Restructure Plan', 'Competitive Intel', 'Partnership Proposal',
+      'Quarterly Review', 'Capital Allocation', 'Exit Analysis'],
+    relevantAgents: ['STRATEGIST','DIRECTOR','PLANNER','ADVISOR','MONITOR'],
+  },
+  {
+    id: 'security', name: 'Autonomous Security\nOperations',
+    operators: ['CISO', 'SOC Team', 'Compliance Officer'],
+    actions: ['Threat Detection', 'Vulnerability Scan', 'Policy Audit', 'Incident Triage'],
+    outputs: ['Threat Report', 'Compliance Cert', 'Incident Response', 'Audit Log',
+      'Pen Test Results', 'CVE Assessment', 'Access Review', 'Forensic Timeline',
+      'Patch Manifest', 'Zero-Day Advisory', 'SOC Playbook', 'Risk Posture Score',
+      'Encryption Audit', 'SIEM Alert Digest', 'Supply Chain Review'],
+    relevantAgents: ['GUARDIAN','MONITOR','SCANNER','ALLOCATOR','SCHEDULER'],
+  },
+  {
+    id: 'customer', name: 'Customer Intelligence\n& Engagement',
+    operators: ['Account Exec', 'Support Lead', 'Partner Org', 'Customer'],
+    actions: ['Sentiment Analysis', 'Journey Mapping', 'Churn Prediction', 'Engagement Score'],
+    outputs: ['Account Plan', 'Health Dashboard', 'Retention Strategy', 'NPS Report',
+      'Churn Risk Alert', 'Upsell Playbook', 'Onboarding Guide', 'Support Escalation',
+      'Win/Loss Analysis', 'Customer 360 View', 'Renewal Forecast', 'Voice of Customer',
+      'Persona Update', 'Loyalty Program Brief', 'Satisfaction Benchmark'],
+    relevantAgents: ['ANALYST','SURVEYOR','STRATEGIST','DIRECTOR','CRAWLER'],
+  },
+];
+
+let activeUseCase = null;
+let scenarioPackets = [];
+let extAnimTarget = 0; // 0 = ring, 1 = left stack
+let extAnimProgress = 0;
+let scenarioWaveTimer = null;
+
+function buildDomainButtons() {
+  const container = document.getElementById('domains');
+  container.innerHTML = '';
+  useCases.forEach(uc => {
+    const btn = document.createElement('button');
+    btn.className = 'domain-btn';
+    btn.dataset.id = uc.id;
+    const lines = uc.name.split('\n');
+    btn.innerHTML = lines[0] + '<span class="domain-sub">' + (lines[1] || '') + '</span>';
+    btn.addEventListener('click', () => activateUseCase(uc));
+    container.appendChild(btn);
+  });
+}
+
+function activateUseCase(uc) {
+  const wasActive = activeUseCase && activeUseCase.id === uc.id;
+
+  if (wasActive) {
+    // Deactivate
+    activeUseCase = null;
+    extAnimTarget = 0;
+    scenarioPackets = [];
+    if (scenarioWaveTimer) clearTimeout(scenarioWaveTimer);
+    document.querySelectorAll('.domain-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('scenarioRight').classList.remove('visible');
+    document.getElementById('scenarioRight').innerHTML = '';
+    // Reset external operator labels
+    externals.forEach(e => { e.operatorLabel = null; e.visible = true; });
+    return;
+  }
+
+  activeUseCase = uc;
+  extAnimTarget = 1;
+  extAnimProgress = 0;
+  scenarioPackets = [];
+
+  document.querySelectorAll('.domain-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.id === uc.id);
+  });
+
+  // Map externals to operators: assign operator labels to first N externals, hide rest
+  externals.forEach((e, i) => {
+    if (i < uc.operators.length) {
+      e.operatorLabel = uc.operators[i];
+      e.visible = true;
+    } else {
+      e.operatorLabel = null;
+      e.visible = false;
+    }
+  });
+
+  // Build output panel (right)
+  const rightPanel = document.getElementById('scenarioRight');
+  rightPanel.innerHTML = uc.outputs.slice(0, 4).map(out =>
+    '<div class="scenario-item output">' + out + '</div>'
+  ).join('');
+  rightPanel.classList.add('visible');
+
+  // Start scenario wave after externals have animated
+  if (scenarioWaveTimer) clearTimeout(scenarioWaveTimer);
+  scenarioWaveTimer = setTimeout(() => spawnScenarioWave(uc), 1200);
+}
+
+// ============================================================
+// SCENARIO PACKETS — multi-hop through graph
+// ============================================================
+function buildWaypoints(operatorIdx) {
+  // Start: left-side operator card position
+  const startPos = getExtAnimatedPos(externals[operatorIdx]);
+
+  // Pick a left-side orch node (angles PI/2 to 3PI/2 = left half)
+  const leftOrchs = orchNodes.filter(o => {
+    const a = o.angle % TAU;
+    return a > Math.PI * 0.4 && a < Math.PI * 1.6;
+  });
+  const entryOrch = leftOrchs[Math.floor(Math.random() * leftOrchs.length)] || orchNodes[5];
+
+  // Pick 2-3 visible swarm agents for random walk
+  const visibleAgents = agents.filter(a => {
+    if (!activeUseCase) return true;
+    return activeUseCase.relevantAgents.includes(a.label);
+  });
+  const hops = [];
+  const hopCount = 4 + Math.floor(Math.random() * 3);
+  const used = new Set();
+  for (let i = 0; i < hopCount && visibleAgents.length > 0; i++) {
+    let pick;
+    let attempts = 0;
+    do {
+      pick = Math.floor(Math.random() * visibleAgents.length);
+      attempts++;
+    } while (used.has(pick) && attempts < 10);
+    used.add(pick);
+    hops.push(visibleAgents[pick]);
+  }
+
+  // Pick a right-side orch node
+  const rightOrchs = orchNodes.filter(o => {
+    const a = o.angle % TAU;
+    return a < Math.PI * 0.4 || a > Math.PI * 1.6;
+  });
+  const exitOrch = rightOrchs[Math.floor(Math.random() * rightOrchs.length)] || orchNodes[0];
+
+  // End: right panel output card
+  const rightItems = document.querySelectorAll('#scenarioRight .scenario-item');
+  const outIdx = operatorIdx % rightItems.length;
+  const outEl = rightItems[outIdx];
+  let endPos = { x: W - 50, y: CY };
+  if (outEl) {
+    const r = outEl.getBoundingClientRect();
+    endPos = { x: r.left - 8, y: r.top + r.height / 2 };
+  }
+
+  return {
+    nodes: [
+      { pos: () => startPos, type: 'start' },
+      { pos: () => orchPos(entryOrch), type: 'orch' },
+      ...hops.map(a => ({ pos: () => agentPos(a), type: 'agent', agent: a })),
+      { pos: () => orchPos(exitOrch), type: 'orch' },
+      { pos: () => endPos, type: 'end' },
+    ]
+  };
+}
+
+function spawnScenarioWave(uc) {
+  if (activeUseCase !== uc) return;
+  const count = uc.actions.length;
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      if (activeUseCase !== uc) return;
+      const opIdx = i % uc.operators.length;
+      const wp = buildWaypoints(opIdx);
+      scenarioPackets.push({
+        waypoints: wp.nodes,
+        currentLeg: 0,
+        legProgress: 0,
+        speed: rand(0.002, 0.004),
+        size: 2.5,
+        color: '#3dffc0',
+        trail: [],
+        actionLabel: uc.actions[i % uc.actions.length],
+        outputLabel: uc.outputs[Math.floor(Math.random() * uc.outputs.length)],
+      });
+    }, i * 2000);
+  }
+  scenarioWaveTimer = setTimeout(() => {
+    if (activeUseCase === uc) spawnScenarioWave(uc);
+  }, count * 2000 + 5000);
+}
+
+buildDomainButtons();
 
 // ============================================================
 // 3D GLOBE PROJECTION
 // ============================================================
-const TILT = 0.35; // tilt angle of globe axis
-let globeRotY = 0; // slow Y-axis rotation
+const TILT = 0.35;
+let globeRotY = 0;
 
 function project3D(lat, lon) {
-  // lat: -PI/2 to PI/2, lon: 0 to 2*PI
-  const cosLat = Math.cos(lat);
-  const sinLat = Math.sin(lat);
-  const cosLon = Math.cos(lon + globeRotY);
-  const sinLon = Math.sin(lon + globeRotY);
-
-  // Sphere coords
-  let x = cosLat * sinLon;
-  let y = sinLat;
-  let z = cosLat * cosLon;
-
-  // Tilt around X axis
-  const cosT = Math.cos(TILT);
-  const sinT = Math.sin(TILT);
-  const y2 = y * cosT - z * sinT;
-  const z2 = y * sinT + z * cosT;
-
-  return {
-    x: CX + x * globeR,
-    y: CY - y2 * globeR,
-    z: z2,
-    visible: z2 > -0.1 // slightly past equator for smoother transitions
-  };
+  const cosLat = Math.cos(lat), sinLat = Math.sin(lat);
+  const cosLon = Math.cos(lon + globeRotY), sinLon = Math.sin(lon + globeRotY);
+  let x = cosLat * sinLon, y = sinLat, z = cosLat * cosLon;
+  const cosT = Math.cos(TILT), sinT = Math.sin(TILT);
+  const y2 = y * cosT - z * sinT, z2 = y * sinT + z * cosT;
+  return { x: CX + x * globeR, y: CY - y2 * globeR, z: z2, visible: z2 > -0.1 };
 }
 
 // ============================================================
-// SWARM AGENTS — move on globe surface
+// SWARM AGENTS
 // ============================================================
 function makeAgent(label, color, lat, lon, speed, size) {
   return {
-    label, color, size: size || 7,
-    lat, lon,
+    label, color, size: size || 5, lat, lon,
     latSpeed: rand(-0.00012, 0.00012) * speed,
     lonSpeed: rand(0.00015, 0.0004) * speed * (Math.random() > 0.5 ? 1 : -1),
-    pulsePhase: rand(0, TAU),
-    type: 'agent',
+    pulsePhase: rand(0, TAU), type: 'agent',
   };
 }
 
 const agents = [
-  // Research agents
-  makeAgent('ANALYST',     '#3dffc0',  0.4,  0.5, 1.0, 7),
-  makeAgent('CRAWLER',     '#3dffc0', -0.3,  1.8, 0.8, 6),
-  makeAgent('INDEXER',     '#3dffc0',  0.7,  3.2, 1.2, 6),
-  makeAgent('SCANNER',     '#3dffc0', -0.6,  4.5, 0.9, 7),
-  makeAgent('SURVEYOR',    '#3dffc0',  0.1,  5.5, 1.1, 5.5),
-  // Development agents
-  makeAgent('BUILDER',     '#60a5fa',  0.5,  1.2, 1.0, 7),
-  makeAgent('COMPILER',    '#60a5fa', -0.4,  2.8, 0.7, 6),
-  makeAgent('DEPLOYER',    '#60a5fa',  0.2,  4.0, 1.3, 6.5),
-  makeAgent('TESTER',      '#60a5fa', -0.7,  5.8, 0.9, 6),
-  makeAgent('DEBUGGER',    '#60a5fa',  0.6,  0.8, 1.0, 5.5),
-  // Operations agents
-  makeAgent('MONITOR',     '#a78bfa', -0.2,  0.3, 0.8, 7),
-  makeAgent('SCHEDULER',   '#a78bfa',  0.8,  2.0, 1.1, 6),
-  makeAgent('ALLOCATOR',   '#a78bfa', -0.5,  3.5, 0.9, 6.5),
-  makeAgent('GUARDIAN',    '#a78bfa',  0.3,  5.0, 1.0, 6),
-  // Leadership & Strategy agents
-  makeAgent('STRATEGIST',  '#f472b6',  0.0,  1.0, 0.6, 8),
-  makeAgent('DIRECTOR',    '#f472b6',  0.5,  3.8, 0.7, 7),
-  makeAgent('PLANNER',     '#f472b6', -0.3,  5.2, 0.5, 7),
-  makeAgent('ADVISOR',     '#f472b6',  0.7,  0.2, 0.8, 6.5),
+  makeAgent('ANALYST',     '#3dffc0',  0.4,  0.5, 1.0, 5),
+  makeAgent('CRAWLER',     '#3dffc0', -0.3,  1.8, 0.8, 4.5),
+  makeAgent('INDEXER',     '#3dffc0',  0.7,  3.2, 1.2, 4.5),
+  makeAgent('SCANNER',     '#3dffc0', -0.6,  4.5, 0.9, 5),
+  makeAgent('SURVEYOR',    '#3dffc0',  0.1,  5.5, 1.1, 4),
+  makeAgent('BUILDER',     '#60a5fa',  0.5,  1.2, 1.0, 5),
+  makeAgent('COMPILER',    '#60a5fa', -0.4,  2.8, 0.7, 4.5),
+  makeAgent('DEPLOYER',    '#60a5fa',  0.2,  4.0, 1.3, 5),
+  makeAgent('TESTER',      '#60a5fa', -0.7,  5.8, 0.9, 4.5),
+  makeAgent('DEBUGGER',    '#60a5fa',  0.6,  0.8, 1.0, 4),
+  makeAgent('MONITOR',     '#a78bfa', -0.2,  0.3, 0.8, 5),
+  makeAgent('SCHEDULER',   '#a78bfa',  0.8,  2.0, 1.1, 4.5),
+  makeAgent('ALLOCATOR',   '#a78bfa', -0.5,  3.5, 0.9, 5),
+  makeAgent('GUARDIAN',    '#a78bfa',  0.3,  5.0, 1.0, 4.5),
+  makeAgent('STRATEGIST',  '#f472b6',  0.0,  1.0, 0.6, 6),
+  makeAgent('DIRECTOR',    '#f472b6',  0.5,  3.8, 0.7, 5),
+  makeAgent('PLANNER',     '#f472b6', -0.3,  5.2, 0.5, 5),
+  makeAgent('ADVISOR',     '#f472b6',  0.7,  0.2, 0.8, 5),
 ];
 
-// Update agent positions
 function updateAgents(dt) {
   agents.forEach(a => {
     a.lon += a.lonSpeed * dt;
     a.lat += a.latSpeed * dt;
-    // Bounce latitude at poles
     if (a.lat > 1.2) { a.lat = 1.2; a.latSpeed *= -1; }
     if (a.lat < -1.2) { a.lat = -1.2; a.latSpeed *= -1; }
   });
 }
 
-function agentPos(a) {
-  return project3D(a.lat, a.lon);
-}
+function agentPos(a) { return project3D(a.lat, a.lon); }
 
 // ============================================================
-// ORCHESTRATION FABRIC — constellation ring around globe
+// ORCHESTRATION FABRIC
 // ============================================================
-const orchRadius = globeR * 1.65;
 function makeOrch(label, angle) {
-  return {
-    label: label || '', color: '#3dffc0', size: 4.5,
-    angle, type: 'orch',
-    pulsePhase: rand(0, TAU),
-  };
+  return { label: label || '', color: '#3dffc0', size: 3.5, angle, type: 'orch', pulsePhase: rand(0, TAU) };
 }
 
 const orchNodes = [
-  makeOrch('ROUTE',    0),
-  makeOrch('SYNC',     TAU / 10),
-  makeOrch('BALANCE',  TAU * 2 / 10),
-  makeOrch('QUEUE',    TAU * 3 / 10),
-  makeOrch('DISPATCH', TAU * 4 / 10),
-  makeOrch('RELAY',    TAU * 5 / 10),
-  makeOrch('BRIDGE',   TAU * 6 / 10),
-  makeOrch('MESH',     TAU * 7 / 10),
-  makeOrch('GATE',     TAU * 8 / 10),
-  makeOrch('LINK',     TAU * 9 / 10),
+  makeOrch('ROUTE',    0),        makeOrch('SYNC',     TAU / 10),
+  makeOrch('BALANCE',  TAU * 2 / 10), makeOrch('QUEUE',    TAU * 3 / 10),
+  makeOrch('DISPATCH', TAU * 4 / 10), makeOrch('RELAY',    TAU * 5 / 10),
+  makeOrch('BRIDGE',   TAU * 6 / 10), makeOrch('MESH',     TAU * 7 / 10),
+  makeOrch('GATE',     TAU * 8 / 10), makeOrch('LINK',     TAU * 9 / 10),
 ];
 
 function orchPos(o) {
-  const r = Math.min(W, H) * 0.36;
-  return {
-    x: CX + Math.cos(o.angle) * r,
-    y: CY + Math.sin(o.angle) * r * 0.7, // slight ellipse for perspective
-  };
+  const r = Math.min(W, H) * 0.27;
+  return { x: CX + Math.cos(o.angle) * r, y: CY + Math.sin(o.angle) * r * 0.7 };
 }
 
 // ============================================================
-// EXTERNAL — business & technology domains
+// EXTERNAL ENTITIES — animate between ring and left stack
 // ============================================================
 function makeExt(label, angle, size) {
   return {
-    label, color: '#ff8c42', size: size || 5.5,
-    angle, type: 'external',
+    label, color: '#ff8c42', size: size || 4, angle, type: 'external',
     pulsePhase: rand(0, TAU),
+    operatorLabel: null, visible: true,
   };
 }
 
 const externals = [
-  makeExt('EXECUTIVE',       0, 6),
-  makeExt('DEVELOPER',       TAU / 12, 5.5),
-  makeExt('DATA\nSCIENTIST', TAU * 2 / 12, 5.5),
-  makeExt('PRODUCT\nTEAM',   TAU * 3 / 12, 6),
-  makeExt('ENTERPRISE\nAPP', TAU * 4 / 12, 5.5),
-  makeExt('SECURITY\nTEAM',  TAU * 5 / 12, 5.5),
-  makeExt('RESEARCHER',      TAU * 6 / 12, 6),
-  makeExt('PARTNER\nORG',    TAU * 7 / 12, 5.5),
-  makeExt('CUSTOMER',        TAU * 8 / 12, 6),
-  makeExt('COMPLIANCE',      TAU * 9 / 12, 5.5),
-  makeExt('OPERATIONS\nTEAM',TAU * 10 / 12, 5.5),
-  makeExt('CLOUD\nPLATFORM', TAU * 11 / 12, 5.5),
+  makeExt('EXECUTIVE',       0, 4.5),
+  makeExt('DEVELOPER',       TAU / 12, 4),
+  makeExt('DATA\nSCIENTIST', TAU * 2 / 12, 4),
+  makeExt('PRODUCT\nTEAM',   TAU * 3 / 12, 4.5),
+  makeExt('ENTERPRISE\nAPP', TAU * 4 / 12, 4),
+  makeExt('SECURITY\nTEAM',  TAU * 5 / 12, 4),
+  makeExt('RESEARCHER',      TAU * 6 / 12, 4.5),
+  makeExt('PARTNER\nORG',    TAU * 7 / 12, 4),
+  makeExt('CUSTOMER',        TAU * 8 / 12, 4.5),
+  makeExt('COMPLIANCE',      TAU * 9 / 12, 4),
+  makeExt('OPERATIONS\nTEAM',TAU * 10 / 12, 4),
+  makeExt('CLOUD\nPLATFORM', TAU * 11 / 12, 4),
 ];
 
-function extPos(e) {
-  const r = Math.min(W, H) * 0.46;
+function extRingPos(e) {
+  const r = Math.min(W, H) * 0.38;
+  return { x: CX + Math.cos(e.angle) * r, y: CY + Math.sin(e.angle) * r * 0.75 };
+}
+
+function extStackPos(e, idx) {
+  // Left stack — below domain buttons
+  const startY = CY - 80;
+  const spacing = 32;
+  return { x: 190, y: startY + idx * spacing };
+}
+
+function getExtAnimatedPos(e) {
+  const idx = externals.indexOf(e);
+  const ring = extRingPos(e);
+  if (extAnimProgress <= 0) return ring;
+  const stack = extStackPos(e, idx);
   return {
-    x: CX + Math.cos(e.angle) * r,
-    y: CY + Math.sin(e.angle) * r * 0.75,
+    x: lerp(ring.x, stack.x, extAnimProgress),
+    y: lerp(ring.y, stack.y, extAnimProgress),
   };
 }
 
 // ============================================================
-// EDGES — dynamic based on current positions
+// EDGES
 // ============================================================
-
-// Orch-to-orch ring
 const orchEdges = [];
 for (let i = 0; i < orchNodes.length; i++) {
   orchEdges.push([i, (i + 1) % orchNodes.length]);
   if (i % 2 === 0) orchEdges.push([i, (i + 3) % orchNodes.length]);
 }
 
-// Orch-to-external mapping
 const orchToExt = [
   [0, [0,1]], [1, [1,2]], [2, [2,3]], [3, [3,4]], [4, [4,5]],
   [5, [6,7]], [6, [7,8]], [7, [8,9]], [8, [9,10]], [9, [10,11]],
 ];
 
 // ============================================================
-// DATA PACKETS
+// AMBIENT DATA PACKETS
 // ============================================================
 const packets = [];
 const PACKET_COUNT = 36;
 
-function getRandomAgentPair() {
-  const i = Math.floor(Math.random() * agents.length);
-  let j = Math.floor(Math.random() * (agents.length - 1));
-  if (j >= i) j++;
-  return [agents[i], agents[j]];
-}
-
-function getRandomOrchPair() {
-  const i = Math.floor(Math.random() * orchNodes.length);
-  return [orchNodes[i], agents[Math.floor(Math.random() * agents.length)]];
-}
-
 function spawnPacket() {
   const r = Math.random();
   let from, to, color;
-
   if (r < 0.45) {
-    // Agent to agent (swarm internal)
-    const [a, b] = getRandomAgentPair();
-    from = a; to = b;
-    color = a.color;
+    const i = Math.floor(Math.random() * agents.length);
+    let j = Math.floor(Math.random() * (agents.length - 1));
+    if (j >= i) j++;
+    from = agents[i]; to = agents[j]; color = from.color;
   } else if (r < 0.75) {
-    // Orch to agent
-    const [o, a] = getRandomOrchPair();
-    from = Math.random() > 0.5 ? o : a;
-    to = from === o ? a : o;
+    from = orchNodes[Math.floor(Math.random() * orchNodes.length)];
+    to = agents[Math.floor(Math.random() * agents.length)];
+    if (Math.random() > 0.5) { const t2 = from; from = to; to = t2; }
     color = '#3dffc0';
   } else {
-    // Orch to external
-    const oi = Math.floor(Math.random() * orchNodes.length);
-    const ei = Math.floor(Math.random() * externals.length);
-    from = orchNodes[oi]; to = externals[ei];
-    if (Math.random() > 0.5) { const tmp = from; from = to; to = tmp; }
+    from = orchNodes[Math.floor(Math.random() * orchNodes.length)];
+    to = externals[Math.floor(Math.random() * externals.length)];
+    if (Math.random() > 0.5) { const t2 = from; from = to; to = t2; }
     color = '#ff8c42';
   }
-
-  return {
-    from, to, color,
-    progress: 0,
-    speed: rand(0.0006, 0.0015),
-    size: rand(2, 4),
-    trail: [],
-  };
+  return { from, to, color, progress: 0, speed: rand(0.0006, 0.0015), size: rand(1.5, 3), trail: [] };
 }
 
 for (let i = 0; i < PACKET_COUNT; i++) {
-  const p = spawnPacket();
-  p.progress = rand(0, 0.9);
-  packets.push(p);
+  const p = spawnPacket(); p.progress = rand(0, 0.9); packets.push(p);
 }
 
 function getNodeScreenPos(node) {
   if (node.type === 'agent') return agentPos(node);
   if (node.type === 'orch') return orchPos(node);
-  return extPos(node);
+  return getExtAnimatedPos(node);
+}
+
+// ============================================================
+// TOOL CALL EXCURSIONS — agents execute code in corners
+// ============================================================
+const toolCalls = [];
+let nextToolCallSpawn = rand(4000, 7000);
+
+const codeBlocks = [
+  [
+    'async function deploy(ctx) {',
+    '  const env = await loadEnv();',
+    '  const build = compile({',
+    '    target: env.arch,',
+    '    optimize: true',
+    '  });',
+    '  await validate(build);',
+    '  await push(env.url, build);',
+    '  return { status: 200 };',
+    '}',
+  ],
+  [
+    'def run_analysis(src):',
+    '    model = load("v4.2")',
+    '    pipe = Pipeline(model)',
+    '    for chunk in stream(src):',
+    '        feats = extract(chunk)',
+    '        pred = pipe.infer(',
+    '            feats, conf=0.91',
+    '        )',
+    '        yield pred.output()',
+    '    pipe.close()',
+  ],
+  [
+    'fn handshake(',
+    '  peer: &Node,',
+    '  key: &Key,',
+    ') -> Result<Conn> {',
+    '  let n = nonce(32);',
+    '  let sig = sign(&n, key);',
+    '  let ack = peer',
+    '    .verify(sig)?;',
+    '  Ok(Conn::from(ack))',
+    '}',
+  ],
+  [
+    'class Orchestrator {',
+    '  #queue = [];',
+    '  async dispatch(task) {',
+    '    const agent =',
+    '      this.resolve(task);',
+    '    const ctx = new Ctx({',
+    '      timeout: 30_000,',
+    '      retry: 3',
+    '    });',
+    '    return agent.run(ctx);',
+    '  }',
+    '}',
+  ],
+  [
+    'SELECT a.name, m.score,',
+    '  m.latency_p99',
+    'FROM swarm.agents a',
+    'INNER JOIN metrics m',
+    '  ON a.id = m.agent_id',
+    'WHERE m.window >',
+    '  NOW() - INTERVAL 1h',
+    '  AND m.score > 0.85',
+    'ORDER BY score DESC',
+    'LIMIT 20;',
+  ],
+];
+
+function getCornerTarget(corner) {
+  // Center code blocks in the whitespace quadrants between UI and visualization
+  switch(corner) {
+    case 0: return { x: W * 0.22, y: H * 0.18 };
+    case 1: return { x: W * 0.22, y: H * 0.78 };
+    case 2: return { x: W * 0.78, y: H * 0.18 };
+    case 3: return { x: W * 0.78, y: H * 0.78 };
+  }
+}
+
+function spawnToolCall() {
+  const visAgents = agents.filter(a => agentPos(a).z > 0.2);
+  if (visAgents.length === 0) return;
+  const agent = visAgents[Math.floor(Math.random() * visAgents.length)];
+  const sp = agentPos(agent);
+  const usedCorners = new Set(toolCalls.map(tc => tc.corner));
+  const avail = [0,1,2,3].filter(c => !usedCorners.has(c));
+  if (avail.length === 0) return;
+  const corner = avail[Math.floor(Math.random() * avail.length)];
+  toolCalls.push({
+    agent, corner,
+    code: codeBlocks[Math.floor(Math.random() * codeBlocks.length)],
+    startX: sp.x, startY: sp.y,
+    state: 'outbound', progress: 0, trail: [],
+    returnAgent: null, returnX: 0, returnY: 0,
+  });
+}
+
+function drawLockIcon(x, y, s, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(x, y - s * 0.5, s * 0.4, Math.PI, 0); ctx.stroke();
+  ctx.fillStyle = 'rgba(251,191,36,0.25)'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.rect(x - s * 0.55, y - s * 0.15, s * 1.1, s * 0.85); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath(); ctx.arc(x, y + s * 0.15, s * 0.12, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+
+function drawCodeBlock(cx, cy, lines, scale, scanProg) {
+  if (scale <= 0.01) return;
+  const lineH = 11, padX = 10, padY = 8;
+  const blockW = 160, blockH = lines.length * lineH + padY * 2;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, scale);
+
+  ctx.fillStyle = 'rgba(4,7,13,0.88)';
+  ctx.strokeStyle = 'rgba(61,255,192,0.12)';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.rect(-blockW / 2, -blockH / 2, blockW, blockH); ctx.fill(); ctx.stroke();
+
+  ctx.font = '8px "Courier New","Consolas",monospace';
+  ctx.textAlign = 'left';
+  for (let i = 0; i < lines.length; i++) {
+    const ly = -blockH / 2 + padY + i * lineH + 8;
+    const lx = -blockW / 2 + padX;
+    let lineAlpha = 0.25;
+    if (scanProg > 0) {
+      const scanIdx = scanProg * lines.length;
+      const dist = Math.abs(i - scanIdx);
+      if (dist < 1.5) lineAlpha = 0.85 - dist * 0.3;
+      if (i < scanIdx - 1) lineAlpha = 0.5;
+    }
+    ctx.fillStyle = 'rgba(61,255,192,' + lineAlpha + ')';
+    ctx.fillText(lines[i], lx, ly);
+  }
+
+  if (scanProg > 0.01 && scanProg < 0.99) {
+    const beamY = -blockH / 2 + scanProg * blockH;
+    const grad = ctx.createLinearGradient(0, beamY - 6, 0, beamY + 6);
+    grad.addColorStop(0, 'rgba(61,255,192,0)');
+    grad.addColorStop(0.5, 'rgba(61,255,192,0.15)');
+    grad.addColorStop(1, 'rgba(61,255,192,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(-blockW / 2, beamY - 6, blockW, 12);
+  }
+  ctx.restore();
+}
+
+function drawToolCalls(now, dt) {
+  nextToolCallSpawn -= dt;
+  if (nextToolCallSpawn <= 0 && toolCalls.length < 2) {
+    spawnToolCall();
+    nextToolCallSpawn = rand(6000, 12000);
+  }
+
+  for (let idx = toolCalls.length - 1; idx >= 0; idx--) {
+    const tc = toolCalls[idx];
+    tc.progress += dt;
+    const cp = getCornerTarget(tc.corner);
+
+    if (tc.state === 'outbound') {
+      const t = Math.min(tc.progress / 1800, 1);
+      const e = t * t * (3 - 2 * t);
+      const x = lerp(tc.startX, cp.x, e), y = lerp(tc.startY, cp.y, e);
+      tc.trail.push({ x, y }); if (tc.trail.length > 18) tc.trail.shift();
+      ctx.save();
+      for (let i = 0; i < tc.trail.length - 1; i++) {
+        ctx.globalAlpha = (i / tc.trail.length) * 0.2; ctx.fillStyle = '#3dffc0';
+        ctx.beginPath(); ctx.arc(tc.trail[i].x, tc.trail[i].y, 1, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 0.9; ctx.fillStyle = '#3dffc0';
+      ctx.beginPath(); ctx.arc(x, y, 2.5, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 0.5; ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(x, y, 0.8, 0, TAU); ctx.fill();
+      ctx.restore();
+      drawLockIcon(x + 7, y - 6, 6, 0.7);
+      if (t >= 1) { tc.state = 'expanding'; tc.progress = 0; tc.trail = []; }
+
+    } else if (tc.state === 'expanding') {
+      const t = Math.min(tc.progress / 400, 1);
+      drawCodeBlock(cp.x, cp.y, tc.code, t, 0);
+      if (t >= 1) { tc.state = 'scanning'; tc.progress = 0; }
+
+    } else if (tc.state === 'scanning') {
+      const t = Math.min(tc.progress / 2500, 1);
+      drawCodeBlock(cp.x, cp.y, tc.code, 1, t);
+      if (t >= 1) { tc.state = 'collapsing'; tc.progress = 0; }
+
+    } else if (tc.state === 'collapsing') {
+      const t = Math.min(tc.progress / 400, 1);
+      drawCodeBlock(cp.x, cp.y, tc.code, 1 - t, 1);
+      if (t >= 1) {
+        tc.state = 'inbound'; tc.progress = 0;
+        const vis = agents.filter(a => agentPos(a).z > 0);
+        const ra = vis.length > 0 ? vis[Math.floor(Math.random() * vis.length)] : tc.agent;
+        tc.returnAgent = ra;
+        const rp = agentPos(ra);
+        tc.returnX = rp.x; tc.returnY = rp.y;
+      }
+
+    } else if (tc.state === 'inbound') {
+      const t = Math.min(tc.progress / 1800, 1);
+      const e = t * t * (3 - 2 * t);
+      const x = lerp(cp.x, tc.returnX, e), y = lerp(cp.y, tc.returnY, e);
+      tc.trail.push({ x, y }); if (tc.trail.length > 18) tc.trail.shift();
+      ctx.save();
+      for (let i = 0; i < tc.trail.length - 1; i++) {
+        ctx.globalAlpha = (i / tc.trail.length) * 0.2; ctx.fillStyle = '#3dffc0';
+        ctx.beginPath(); ctx.arc(tc.trail[i].x, tc.trail[i].y, 1, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 0.9; ctx.fillStyle = '#3dffc0';
+      ctx.beginPath(); ctx.arc(x, y, 2.5, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 0.5; ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(x, y, 0.8, 0, TAU); ctx.fill();
+      ctx.restore();
+      drawLockIcon(x + 7, y - 6, 6, 0.7 * (1 - t));
+      if (t >= 1) { toolCalls.splice(idx, 1); }
+    }
+  }
 }
 
 // ============================================================
 // DRAWING
 // ============================================================
 
-function drawGlobe(t) {
+function drawGlobe() {
   ctx.save();
-
-  // Draw latitude lines
-  const latCount = 7;
-  for (let i = 0; i <= latCount; i++) {
-    const lat = -Math.PI / 2 + (Math.PI / latCount) * i;
-    ctx.beginPath();
-    let started = false;
+  for (let i = 0; i <= 7; i++) {
+    const lat = -Math.PI / 2 + (Math.PI / 7) * i;
+    ctx.beginPath(); let s = false;
     for (let j = 0; j <= 72; j++) {
-      const lon = (TAU / 72) * j;
-      const p = project3D(lat, lon);
-      if (p.visible) {
-        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
-        else ctx.lineTo(p.x, p.y);
-      } else {
-        started = false;
-      }
+      const p = project3D(lat, (TAU / 72) * j);
+      if (p.visible) { if (!s) { ctx.moveTo(p.x, p.y); s = true; } else ctx.lineTo(p.x, p.y); }
+      else s = false;
     }
-    ctx.strokeStyle = 'rgba(61,255,192,0.04)';
-    ctx.lineWidth = 0.5;
-    ctx.stroke();
+    ctx.strokeStyle = 'rgba(61,255,192,0.035)'; ctx.lineWidth = 0.4; ctx.stroke();
   }
-
-  // Draw longitude lines
-  const lonCount = 12;
-  for (let i = 0; i < lonCount; i++) {
-    const lon = (TAU / lonCount) * i;
-    ctx.beginPath();
-    let started = false;
+  for (let i = 0; i < 12; i++) {
+    const lon = (TAU / 12) * i;
+    ctx.beginPath(); let s = false;
     for (let j = 0; j <= 36; j++) {
-      const lat = -Math.PI / 2 + (Math.PI / 36) * j;
-      const p = project3D(lat, lon);
-      if (p.visible) {
-        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
-        else ctx.lineTo(p.x, p.y);
-      } else {
-        started = false;
-      }
+      const p = project3D(-Math.PI / 2 + (Math.PI / 36) * j, lon);
+      if (p.visible) { if (!s) { ctx.moveTo(p.x, p.y); s = true; } else ctx.lineTo(p.x, p.y); }
+      else s = false;
     }
-    ctx.strokeStyle = 'rgba(61,255,192,0.04)';
-    ctx.lineWidth = 0.5;
-    ctx.stroke();
+    ctx.strokeStyle = 'rgba(61,255,192,0.035)'; ctx.lineWidth = 0.4; ctx.stroke();
   }
-
-  // Globe outline circle
-  ctx.beginPath();
-  ctx.arc(CX, CY, globeR, 0, TAU);
-  ctx.strokeStyle = 'rgba(61,255,192,0.06)';
-  ctx.lineWidth = 0.8;
-  ctx.stroke();
-
+  ctx.beginPath(); ctx.arc(CX, CY, globeR, 0, TAU);
+  ctx.strokeStyle = 'rgba(61,255,192,0.05)'; ctx.lineWidth = 0.6; ctx.stroke();
   ctx.restore();
 }
 
-function drawOrchConstellation(t) {
-  // Draw orch ring edges
+function drawOrchConstellation() {
   ctx.save();
   orchEdges.forEach(([i, j]) => {
-    const pa = orchPos(orchNodes[i]);
-    const pb = orchPos(orchNodes[j]);
-    ctx.setLineDash([2, 5]);
-    ctx.strokeStyle = 'rgba(61,255,192,0.07)';
-    ctx.lineWidth = 0.5;
-    ctx.beginPath();
-    ctx.moveTo(pa.x, pa.y);
-    ctx.lineTo(pb.x, pb.y);
-    ctx.stroke();
+    const pa = orchPos(orchNodes[i]), pb = orchPos(orchNodes[j]);
+    ctx.setLineDash([2, 4]); ctx.strokeStyle = 'rgba(61,255,192,0.06)'; ctx.lineWidth = 0.4;
+    ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
   });
   ctx.setLineDash([]);
-
-  // Draw orch-to-agent edges (connect to nearest visible agents)
   orchNodes.forEach(o => {
     const op = orchPos(o);
-    // Connect to 2-3 nearest visible agents
-    const visible = agents.filter(a => agentPos(a).z > 0);
-    const sorted = visible.map(a => ({ a, d: Math.hypot(agentPos(a).x - op.x, agentPos(a).y - op.y) }))
-      .sort((a, b) => a.d - b.d).slice(0, 2);
-    sorted.forEach(({ a }) => {
-      const ap = agentPos(a);
-      ctx.setLineDash([2, 6]);
-      ctx.strokeStyle = 'rgba(61,255,192,0.04)';
-      ctx.lineWidth = 0.4;
-      ctx.beginPath();
-      ctx.moveTo(op.x, op.y);
-      ctx.lineTo(ap.x, ap.y);
-      ctx.stroke();
-    });
+    const vis = agents.filter(a => agentPos(a).z > 0);
+    vis.map(a => ({ a, d: Math.hypot(agentPos(a).x - op.x, agentPos(a).y - op.y) }))
+      .sort((a, b) => a.d - b.d).slice(0, 2).forEach(({ a }) => {
+        const ap = agentPos(a);
+        ctx.setLineDash([2, 5]); ctx.strokeStyle = 'rgba(61,255,192,0.035)'; ctx.lineWidth = 0.3;
+        ctx.beginPath(); ctx.moveTo(op.x, op.y); ctx.lineTo(ap.x, ap.y); ctx.stroke();
+      });
   });
   ctx.setLineDash([]);
-
-  // Draw orch-to-external edges
-  orchToExt.forEach(([oi, eis]) => {
-    const op = orchPos(orchNodes[oi]);
-    eis.forEach(ei => {
-      const ep = extPos(externals[ei]);
-      ctx.setLineDash([3, 7]);
-      ctx.strokeStyle = 'rgba(255,140,66,0.06)';
-      ctx.lineWidth = 0.4;
-      ctx.beginPath();
-      ctx.moveTo(op.x, op.y);
-      ctx.lineTo(ep.x, ep.y);
-      ctx.stroke();
+  // Orch-to-ext edges only when not in scenario mode
+  if (extAnimProgress < 0.5) {
+    orchToExt.forEach(([oi, eis]) => {
+      const op = orchPos(orchNodes[oi]);
+      eis.forEach(ei => {
+        const ep = getExtAnimatedPos(externals[ei]);
+        ctx.setLineDash([3, 6]); ctx.strokeStyle = `rgba(255,140,66,${0.05 * (1 - extAnimProgress * 2)})`;
+        ctx.lineWidth = 0.3;
+        ctx.beginPath(); ctx.moveTo(op.x, op.y); ctx.lineTo(ep.x, ep.y); ctx.stroke();
+      });
     });
-  });
-  ctx.setLineDash([]);
-
+    ctx.setLineDash([]);
+  }
   ctx.restore();
 }
 
 function drawSwarmEdges() {
-  // Draw edges between nearby visible agents
   ctx.save();
   for (let i = 0; i < agents.length; i++) {
     const pi = agentPos(agents[i]);
@@ -439,13 +814,9 @@ function drawSwarmEdges() {
       if (pj.z < 0) continue;
       const d = Math.hypot(pi.x - pj.x, pi.y - pj.y);
       if (d < globeR * 1.2) {
-        const alpha = Math.max(0, 0.12 - (d / (globeR * 1.2)) * 0.12);
-        ctx.strokeStyle = `rgba(180,200,240,${alpha})`;
-        ctx.lineWidth = 0.6;
-        ctx.beginPath();
-        ctx.moveTo(pi.x, pi.y);
-        ctx.lineTo(pj.x, pj.y);
-        ctx.stroke();
+        const alpha = Math.max(0, 0.1 - (d / (globeR * 1.2)) * 0.1);
+        ctx.strokeStyle = `rgba(180,200,240,${alpha})`; ctx.lineWidth = 0.5;
+        ctx.beginPath(); ctx.moveTo(pi.x, pi.y); ctx.lineTo(pj.x, pj.y); ctx.stroke();
       }
     }
   }
@@ -453,186 +824,243 @@ function drawSwarmEdges() {
 }
 
 function drawNode(pos, node, t) {
-  const breathe = 1 + Math.sin(t * 0.0008 + node.pulsePhase) * 0.1;
+  const breathe = 1 + Math.sin(t * 0.0008 + node.pulsePhase) * 0.08;
   const s = node.size * breathe;
   const p = pos;
 
-  // Depth fade for agents on globe
   let depthAlpha = 1;
   if (node.type === 'agent' && p.z !== undefined) {
-    depthAlpha = Math.max(0.15, (p.z + 0.1) / 1.1);
-    if (p.z < -0.1) return; // hidden behind globe
+    depthAlpha = Math.max(0.12, (p.z + 0.1) / 1.1);
+    if (p.z < -0.1) return;
   }
+
+  // Agent relevance dimming
+  const isRelevant = !activeUseCase || !node.type || node.type !== 'agent' ||
+    activeUseCase.relevantAgents.includes(node.label);
+  if (node.type === 'agent' && !isRelevant) depthAlpha *= 0.25;
 
   ctx.save();
   ctx.globalAlpha = depthAlpha;
 
-  // Soft glow
-  const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, s * 4);
-  grad.addColorStop(0, node.color + '20');
-  grad.addColorStop(1, node.color + '00');
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.arc(p.x, p.y, s * 4, 0, TAU);
-  ctx.fill();
+  // Glow
+  const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, s * 3);
+  grad.addColorStop(0, node.color + '18'); grad.addColorStop(1, node.color + '00');
+  ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(p.x, p.y, s * 3, 0, TAU); ctx.fill();
 
   if (node.type === 'orch') {
-    // Diamond
-    const ds = s * 1.4;
-    ctx.strokeStyle = '#3dffc030';
-    ctx.lineWidth = 0.8;
+    const ds = s * 1.2;
+    ctx.strokeStyle = '#3dffc028'; ctx.lineWidth = 0.6;
     ctx.beginPath();
-    ctx.moveTo(p.x, p.y - ds);
-    ctx.lineTo(p.x + ds, p.y);
-    ctx.lineTo(p.x, p.y + ds);
-    ctx.lineTo(p.x - ds, p.y);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.fillStyle = '#3dffc008';
-    ctx.fill();
-    ctx.fillStyle = '#3dffc060';
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, s * 0.35, 0, TAU);
-    ctx.fill();
-    // Node label
-    ctx.fillStyle = '#3dffc0cc';
-    ctx.font = '700 13px "Rajdhani", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(node.label, p.x, p.y + ds + 14);
-    // "ENTERPRISE ORCHESTRATION" subtitle
-    ctx.fillStyle = '#3dffc055';
-    ctx.font = '600 9px "Rajdhani", sans-serif';
-    ctx.fillText('ENTERPRISE', p.x, p.y + ds + 26);
-    ctx.fillText('ORCHESTRATION', p.x, p.y + ds + 36);
+    ctx.moveTo(p.x, p.y - ds); ctx.lineTo(p.x + ds, p.y);
+    ctx.lineTo(p.x, p.y + ds); ctx.lineTo(p.x - ds, p.y);
+    ctx.closePath(); ctx.stroke();
+    ctx.fillStyle = '#3dffc006'; ctx.fill();
+    ctx.fillStyle = '#3dffc050';
+    ctx.beginPath(); ctx.arc(p.x, p.y, s * 0.3, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#3dffc0aa'; ctx.font = '600 9px "Rajdhani", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(node.label, p.x, p.y + ds + 10);
+    ctx.fillStyle = '#3dffc040'; ctx.font = '500 7px "Rajdhani", sans-serif';
+    ctx.fillText('ENTERPRISE', p.x, p.y + ds + 19);
+    ctx.fillText('ORCHESTRATION', p.x, p.y + ds + 27);
+
   } else if (node.type === 'external') {
-    // Hex outline
-    const hs = s * 2.5;
-    ctx.strokeStyle = node.color + '66';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const a = (Math.PI / 3) * i - Math.PI / 6;
-      if (i === 0) ctx.moveTo(p.x + Math.cos(a) * hs, p.y + Math.sin(a) * hs);
-      else ctx.lineTo(p.x + Math.cos(a) * hs, p.y + Math.sin(a) * hs);
+    // Morph between hex (ring) and rect (operator card)
+    const morphT = extAnimProgress;
+    if (!node.visible && morphT > 0.5) { ctx.restore(); return; }
+    const fadeOut = node.visible ? 1 : Math.max(0, 1 - morphT * 2);
+    ctx.globalAlpha *= fadeOut;
+
+    if (morphT < 0.5) {
+      // Hex shape
+      const hs = s * 2;
+      ctx.strokeStyle = node.color + '55'; ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 6;
+        if (i === 0) ctx.moveTo(p.x + Math.cos(a) * hs, p.y + Math.sin(a) * hs);
+        else ctx.lineTo(p.x + Math.cos(a) * hs, p.y + Math.sin(a) * hs);
+      }
+      ctx.closePath(); ctx.stroke();
+      ctx.fillStyle = node.color + '08'; ctx.fill();
+      ctx.fillStyle = node.color + '99';
+      ctx.beginPath(); ctx.arc(p.x, p.y, s * 0.5, 0, TAU); ctx.fill();
+      ctx.fillStyle = node.color + 'cc'; ctx.font = '700 10px "Rajdhani", sans-serif'; ctx.textAlign = 'center';
+      const lines = node.label.split('\n');
+      lines.forEach((line, i) => { ctx.fillText(line, p.x, p.y + hs + 12 + i * 11); });
+    } else {
+      // Operator card (rectangle)
+      const label = node.operatorLabel || node.label.replace('\n', ' ');
+      const cardW = 120, cardH = 22;
+      ctx.strokeStyle = 'rgba(255,140,66,0.35)'; ctx.lineWidth = 1;
+      ctx.fillStyle = 'rgba(255,140,66,0.08)';
+      ctx.beginPath();
+      ctx.rect(p.x - cardW / 2, p.y - cardH / 2, cardW, cardH);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = node.color + 'dd'; ctx.font = '700 10px "Rajdhani", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(label.toUpperCase(), p.x, p.y + 4);
     }
-    ctx.closePath();
-    ctx.stroke();
-    ctx.fillStyle = node.color + '0c';
-    ctx.fill();
-    ctx.fillStyle = node.color + 'bb';
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, s * 0.6, 0, TAU);
-    ctx.fill();
-    // Label — bold and prominent
-    ctx.fillStyle = node.color + 'ee';
-    ctx.font = '700 14px "Rajdhani", sans-serif';
-    ctx.textAlign = 'center';
-    const lines = node.label.split('\n');
-    lines.forEach((line, i) => {
-      ctx.fillText(line, p.x, p.y + hs + 16 + i * 15);
-    });
+
   } else {
-    // Agent dot on globe
+    // Agent dot
     ctx.fillStyle = node.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, s, 0, TAU);
-    ctx.fill();
-    // Highlight
-    ctx.fillStyle = '#ffffff';
-    ctx.globalAlpha = depthAlpha * 0.3;
-    ctx.beginPath();
-    ctx.arc(p.x - s * 0.2, p.y - s * 0.2, s * 0.3, 0, TAU);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x, p.y, s, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.globalAlpha = depthAlpha * 0.25;
+    ctx.beginPath(); ctx.arc(p.x - s * 0.15, p.y - s * 0.15, s * 0.25, 0, TAU); ctx.fill();
     ctx.globalAlpha = depthAlpha;
-    // Label
-    ctx.fillStyle = node.color + 'ee';
-    ctx.font = '700 10px "Orbitron", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(node.label, p.x, p.y + s + 14);
+    // Label — only if relevant or no use case active
+    if (isRelevant) {
+      ctx.fillStyle = node.color + 'dd'; ctx.font = '700 8px "Orbitron", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(node.label, p.x, p.y + s + 11);
+    }
   }
 
   ctx.restore();
 }
 
-function drawPackets(t) {
+function drawAmbientPackets() {
   packets.forEach(pkt => {
     const fp = getNodeScreenPos(pkt.from);
     const tp = getNodeScreenPos(pkt.to);
-
-    // Skip if either endpoint is behind globe
     if (pkt.from.type === 'agent' && fp.z < -0.1) { pkt.progress = 1; return; }
     if (pkt.to.type === 'agent' && tp.z < -0.1) { pkt.progress = 1; return; }
 
     const p = pkt.progress;
-    const x = fp.x + (tp.x - fp.x) * p;
-    const y = fp.y + (tp.y - fp.y) * p;
+    const x = fp.x + (tp.x - fp.x) * p, y = fp.y + (tp.y - fp.y) * p;
+    pkt.trail.push({ x, y }); if (pkt.trail.length > 14) pkt.trail.shift();
 
-    pkt.trail.push({ x, y });
-    if (pkt.trail.length > 18) pkt.trail.shift();
+    ctx.save();
+    for (let i = 0; i < pkt.trail.length - 1; i++) {
+      ctx.globalAlpha = (i / pkt.trail.length) * 0.25;
+      ctx.fillStyle = pkt.color;
+      ctx.beginPath(); ctx.arc(pkt.trail[i].x, pkt.trail[i].y, pkt.size * 0.4 * (i / pkt.trail.length), 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 0.8; ctx.fillStyle = pkt.color;
+    ctx.beginPath(); ctx.arc(x, y, pkt.size, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 0.5; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(x, y, pkt.size * 0.3, 0, TAU); ctx.fill();
+    ctx.restore();
+
+    pkt.progress += pkt.speed;
+    if (pkt.progress >= 1) Object.assign(pkt, spawnPacket());
+  });
+}
+
+function drawScenarioPackets() {
+  for (let idx = scenarioPackets.length - 1; idx >= 0; idx--) {
+    const pkt = scenarioPackets[idx];
+
+    // Handle landed/fading packets
+    if (pkt.landed) {
+      pkt.fadeTimer -= (performance.now() - (pkt.lastFadeTime || performance.now()));
+      pkt.lastFadeTime = performance.now();
+      if (pkt.fadeTimer <= 0) {
+        scenarioPackets.splice(idx, 1);
+        continue;
+      }
+      // Draw fading output label at landing position
+      const fadeAlpha = Math.max(0, pkt.fadeTimer / 2000);
+      ctx.save();
+      ctx.globalAlpha = fadeAlpha * 0.85;
+      ctx.fillStyle = '#3dffc0'; ctx.font = '600 9px "Rajdhani", sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(pkt.outputLabel, pkt.landX - 6, pkt.landY - 5);
+      ctx.restore();
+      continue;
+    }
+
+    pkt.legProgress += pkt.speed;
+
+    const totalLegs = pkt.waypoints.length - 1;
+    if (pkt.currentLeg >= totalLegs) {
+      // Land the packet — start fade
+      const lastPos = pkt.waypoints[totalLegs].pos();
+      pkt.landed = true;
+      pkt.fadeTimer = 2000;
+      pkt.lastFadeTime = performance.now();
+      pkt.landX = lastPos.x;
+      pkt.landY = lastPos.y;
+      continue;
+    }
+
+    // Advance to next leg if progress >= 1
+    while (pkt.legProgress >= 1 && pkt.currentLeg < totalLegs - 1) {
+      pkt.legProgress -= 1;
+      pkt.currentLeg++;
+    }
+    if (pkt.currentLeg >= totalLegs) {
+      const lastPos = pkt.waypoints[totalLegs].pos();
+      pkt.landed = true;
+      pkt.fadeTimer = 2000;
+      pkt.lastFadeTime = performance.now();
+      pkt.landX = lastPos.x;
+      pkt.landY = lastPos.y;
+      continue;
+    }
+
+    const fromWP = pkt.waypoints[pkt.currentLeg];
+    const toWP = pkt.waypoints[pkt.currentLeg + 1];
+    const fp = fromWP.pos();
+    const tp = toWP.pos();
+
+    // Skip if agent is behind globe
+    if (fp.z !== undefined && fp.z < -0.1) { pkt.legProgress = 1; continue; }
+    if (tp.z !== undefined && tp.z < -0.1) { pkt.legProgress = 1; continue; }
+
+    const t = Math.min(pkt.legProgress, 1);
+    const x = lerp(fp.x, tp.x, t);
+    const y = lerp(fp.y, tp.y, t);
+
+    pkt.trail.push({ x, y }); if (pkt.trail.length > 16) pkt.trail.shift();
 
     ctx.save();
 
     // Trail
     for (let i = 0; i < pkt.trail.length - 1; i++) {
-      const alpha = (i / pkt.trail.length) * 0.3;
-      const s = pkt.size * (0.3 + 0.7 * (i / pkt.trail.length));
-      ctx.globalAlpha = alpha;
+      ctx.globalAlpha = (i / pkt.trail.length) * 0.25;
       ctx.fillStyle = pkt.color;
-      ctx.beginPath();
-      ctx.arc(pkt.trail[i].x, pkt.trail[i].y, s * 0.5, 0, TAU);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(pkt.trail[i].x, pkt.trail[i].y, pkt.size * 0.3, 0, TAU); ctx.fill();
     }
 
     // Head
-    ctx.globalAlpha = 0.85;
-    ctx.fillStyle = pkt.color;
-    ctx.beginPath();
-    ctx.arc(x, y, pkt.size, 0, TAU);
-    ctx.fill();
+    ctx.globalAlpha = 0.9; ctx.fillStyle = pkt.color;
+    ctx.beginPath(); ctx.arc(x, y, pkt.size, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 0.6; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(x, y, pkt.size * 0.35, 0, TAU); ctx.fill();
 
-    // White core
-    ctx.globalAlpha = 0.6;
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(x, y, pkt.size * 0.35, 0, TAU);
-    ctx.fill();
+    // Action label — show on first 2 legs
+    const overallProgress = (pkt.currentLeg + t) / totalLegs;
+    if (overallProgress < 0.25) {
+      const la = overallProgress < 0.1 ? overallProgress / 0.1 : 1 - ((overallProgress - 0.1) / 0.15);
+      ctx.globalAlpha = Math.max(0, la) * 0.85;
+      ctx.fillStyle = '#ff8c42'; ctx.font = '600 9px "Rajdhani", sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(pkt.actionLabel, x + 6, y - 5);
+    }
 
-    // Glow
-    ctx.globalAlpha = 0.12;
-    ctx.fillStyle = pkt.color;
-    ctx.beginPath();
-    ctx.arc(x, y, pkt.size * 3, 0, TAU);
-    ctx.fill();
+    // Output label — show on last 2 legs
+    if (overallProgress > 0.75) {
+      const la = (overallProgress - 0.75) / 0.25;
+      ctx.globalAlpha = la * 0.85;
+      ctx.fillStyle = '#3dffc0'; ctx.font = '600 9px "Rajdhani", sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(pkt.outputLabel, x - 6, y - 5);
+    }
 
     ctx.restore();
-
-    pkt.progress += pkt.speed;
-    if (pkt.progress >= 1) {
-      Object.assign(pkt, spawnPacket());
-    }
-  });
+  }
 }
 
 function drawGrid() {
-  ctx.fillStyle = 'rgba(61,255,192,0.025)';
-  const sp = 50;
-  for (let x = 0; x < W; x += sp) {
-    for (let y = 0; y < H; y += sp) {
-      ctx.beginPath();
-      ctx.arc(x, y, 0.5, 0, TAU);
-      ctx.fill();
-    }
+  ctx.fillStyle = 'rgba(61,255,192,0.02)';
+  for (let x = 0; x < W; x += 50) for (let y = 0; y < H; y += 50) {
+    ctx.beginPath(); ctx.arc(x, y, 0.4, 0, TAU); ctx.fill();
   }
 }
 
 function drawScanline(t) {
-  const y = (t * 0.008) % H;
-  const grad = ctx.createLinearGradient(0, y - 60, 0, y + 60);
+  const y = (t * 0.006) % H;
+  const grad = ctx.createLinearGradient(0, y - 50, 0, y + 50);
   grad.addColorStop(0, 'rgba(61,255,192,0)');
-  grad.addColorStop(0.5, 'rgba(61,255,192,0.012)');
+  grad.addColorStop(0.5, 'rgba(61,255,192,0.008)');
   grad.addColorStop(1, 'rgba(61,255,192,0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, y - 60, W, 120);
+  ctx.fillStyle = grad; ctx.fillRect(0, y - 50, W, 100);
 }
 
 // ============================================================
@@ -642,52 +1070,38 @@ let lastTime = performance.now();
 function frame(now) {
   const dt = now - lastTime;
   lastTime = now;
-  const t = now;
 
-  // Slow globe rotation
   globeRotY += 0.00008 * dt;
-
-  // Update agent positions on globe
   updateAgents(dt);
+  globeR = Math.min(W, H) * 0.16;
 
-  // Recalculate globe radius on each frame (in case of resize)
-  globeR = Math.min(W, H) * 0.22;
+  // Animate external entity positions
+  const animSpeed = 0.002;
+  if (extAnimTarget === 1 && extAnimProgress < 1) {
+    extAnimProgress = Math.min(1, extAnimProgress + animSpeed * dt);
+  } else if (extAnimTarget === 0 && extAnimProgress > 0) {
+    extAnimProgress = Math.max(0, extAnimProgress - animSpeed * dt);
+  }
 
   ctx.clearRect(0, 0, W, H);
 
   drawGrid();
-  drawScanline(t);
-  drawGlobe(t);
+  drawScanline(now);
+  drawGlobe();
   drawSwarmEdges();
-  drawOrchConstellation(t);
+  drawOrchConstellation();
+  drawAmbientPackets();
+  drawScenarioPackets();
+  drawToolCalls(now, dt);
 
-  // Draw packets below nodes
-  drawPackets(t);
-
-  // Draw agents (sorted by depth — farther agents drawn first)
   const sortedAgents = agents.slice().sort((a, b) => agentPos(a).z - agentPos(b).z);
-  sortedAgents.forEach(a => drawNode(agentPos(a), a, t));
-
-  // Draw orch nodes
-  orchNodes.forEach(o => drawNode(orchPos(o), o, t));
-
-  // Draw externals
-  externals.forEach(e => drawNode(extPos(e), e, t));
+  sortedAgents.forEach(a => drawNode(agentPos(a), a, now));
+  orchNodes.forEach(o => drawNode(orchPos(o), o, now));
+  externals.forEach(e => drawNode(getExtAnimatedPos(e), e, now));
 
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-
-// Fullscreen toggle with F key
-document.addEventListener('keydown', e => {
-  if (e.key === 'f' || e.key === 'F') {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
-    } else {
-      document.exitFullscreen();
-    }
-  }
-});
 </script>
 </body>
 </html>
