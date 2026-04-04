@@ -5,9 +5,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Garden Insight - Sovereign Intelligence Advisory</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=15">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <meta name="description" content="Garden Insight - Advisory services for your agentic enterprise, sovereign data insights and general technology needs.">
+  <meta name="description" content="Garden Insight - Advisory services for your agentic enterprise, sovereign intelligence from your data, and general technology needs.">
 
   <meta property="og:title" content="Garden Insight">
   <meta property="og:type" content="website">
@@ -21,17 +21,47 @@
 
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#04070d">
+
+  <style>
+    /* Hero animation overrides */
+    .hero {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Logo stays centered, floats above canvas */
+    .logo-wrap {
+      position: relative;
+      z-index: 2;
+    }
+  </style>
 </head>
 
 <body>
 
   <header class="hero">
+    <canvas id="heroCanvas"></canvas>
     <div class="hero-inner">
       <div class="logo-wrap">
         <img src="images/Garden_Insight.png" alt="Garden Insight" class="logo">
-        <p class="subtitle">sovereign insight from your data</p>
+        <p class="subtitle">clarity from complexity</p>
       </div>
-      <p class="tagline">Advisory services for your agentic enterprise, sovereign data insights and general technology needs.</p>
+      <p class="tagline">Advisory Services</p>
+      <ul class="tagline-list">
+        <li>Your agentic enterprise <span class="sep">&mdash;</span> your organization scope <span class="sep">&mdash;</span> your preferred data center</li>
+        <li>Sovereign intelligence from sovereign data</li>
+        <li>Confidence for your general technology needs</li>
+      </ul>
     </div>
   </header>
 
@@ -40,6 +70,7 @@
     <div class="cap-grid">
       <a href="presentations/sovereign-intelligence-platform/" class="cap-card">
         <h3>Sovereign Intelligence Platform</h3>
+        <p class="card-subtitle">An Implementer's Perspective</p>
         <p>Full-stack AI infrastructure. On-premise. Under your control.</p>
         <span class="card-cta">View Presentation &rarr;</span>
       </a>
@@ -53,12 +84,364 @@
         <p>Research, analysis and perspectives on emerging technology.</p>
         <span class="card-status">Coming Soon</span>
       </div>
+      <div class="cap-card placeholder">
+        <h3>Capacity Planning</h3>
+        <p>Infrastructure sizing, datacenter and workstation planning, swarm topology, and model-fit analysis — matched to your workload.</p>
+        <span class="card-status">Coming Soon</span>
+      </div>
+      <div class="cap-card placeholder">
+        <h3>Model Selection, Training &amp; Evaluation</h3>
+        <p>Model selection frameworks, fine-tuning pipelines, and performance evaluation.</p>
+        <span class="card-status">Coming Soon</span>
+      </div>
+      <div class="cap-card placeholder">
+        <h3>AI-First SDLC</h3>
+        <p>Product and software development methods built around AI-first principles.</p>
+        <span class="card-status">Coming Soon</span>
+      </div>
     </div>
   </section>
 
   <footer>
     <p class="copyright">Copyright 2013-2026 by Garden Insight, Inc - all rights reserved</p>
   </footer>
+
+  <script>
+  // ============================================================
+  // HERO BACKGROUND ANIMATION — ambient swarm visualization
+  // ============================================================
+  (function() {
+    const canvas = document.getElementById('heroCanvas');
+    const ctx = canvas.getContext('2d');
+    const hero = canvas.parentElement;
+    let W, H, dpr, CX, CY, globeR;
+
+    function resize() {
+      dpr = window.devicePixelRatio || 1;
+      W = hero.offsetWidth;
+      H = hero.offsetHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      CX = W * 0.5;
+      CY = H * 0.48;
+      globeR = Math.min(W, H) * 0.32;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    const TAU = Math.PI * 2;
+
+    // 3D globe
+    const TILT = 0.35;
+    let globeRotY = 0;
+
+    function project3D(lat, lon) {
+      const cosLat = Math.cos(lat), sinLat = Math.sin(lat);
+      const cosLon = Math.cos(lon + globeRotY), sinLon = Math.sin(lon + globeRotY);
+      let x = cosLat * sinLon, y = sinLat, z = cosLat * cosLon;
+      const cosT = Math.cos(TILT), sinT = Math.sin(TILT);
+      const y2 = y * cosT - z * sinT, z2 = y * sinT + z * cosT;
+      return { x: CX + x * globeR, y: CY - y2 * globeR, z: z2, visible: z2 > -0.1 };
+    }
+
+    // Agents
+    function makeAgent(color, lat, lon, speed, size) {
+      return {
+        color, size: size || 3.5, lat, lon,
+        latSpeed: rand(-0.00012, 0.00012) * speed,
+        lonSpeed: rand(0.00015, 0.0004) * speed * (Math.random() > 0.5 ? 1 : -1),
+        pulsePhase: rand(0, TAU), type: 'agent',
+      };
+    }
+
+    const agents = [
+      makeAgent('#3dffc0',  0.4,  0.5, 1.0), makeAgent('#3dffc0', -0.3,  1.8, 0.8),
+      makeAgent('#3dffc0',  0.7,  3.2, 1.2), makeAgent('#3dffc0', -0.6,  4.5, 0.9),
+      makeAgent('#3dffc0',  0.1,  5.5, 1.1), makeAgent('#60a5fa',  0.5,  1.2, 1.0),
+      makeAgent('#60a5fa', -0.4,  2.8, 0.7), makeAgent('#60a5fa',  0.2,  4.0, 1.3),
+      makeAgent('#60a5fa', -0.7,  5.8, 0.9), makeAgent('#60a5fa',  0.6,  0.8, 1.0),
+      makeAgent('#a78bfa', -0.2,  0.3, 0.8), makeAgent('#a78bfa',  0.8,  2.0, 1.1),
+      makeAgent('#a78bfa', -0.5,  3.5, 0.9), makeAgent('#a78bfa',  0.3,  5.0, 1.0),
+      makeAgent('#f472b6',  0.0,  1.0, 0.6), makeAgent('#f472b6',  0.5,  3.8, 0.7),
+      makeAgent('#f472b6', -0.3,  5.2, 0.5), makeAgent('#f472b6',  0.7,  0.2, 0.8),
+    ];
+
+    function agentPos(a) { return project3D(a.lat, a.lon); }
+
+    // Orchestration
+    const orchNodes = [];
+    for (let i = 0; i < 10; i++) {
+      orchNodes.push({ angle: TAU * i / 10, pulsePhase: rand(0, TAU), type: 'orch', size: 2.5, color: '#3dffc0' });
+    }
+    function orchPos(o) {
+      const r = Math.min(W, H) * 0.34;
+      return { x: CX + Math.cos(o.angle) * r, y: CY + Math.sin(o.angle) * r * 0.7 };
+    }
+
+    const orchEdges = [];
+    for (let i = 0; i < orchNodes.length; i++) {
+      orchEdges.push([i, (i + 1) % orchNodes.length]);
+      if (i % 2 === 0) orchEdges.push([i, (i + 3) % orchNodes.length]);
+    }
+
+    // Externals
+    const externals = [];
+    const extLabels = ['','','','','','','','','','','',''];
+    for (let i = 0; i < 12; i++) {
+      externals.push({ angle: TAU * i / 12, pulsePhase: rand(0, TAU), type: 'external', size: 3, color: '#ff8c42' });
+    }
+    function extPos(e) {
+      const r = Math.min(W, H) * 0.46;
+      return { x: CX + Math.cos(e.angle) * r, y: CY + Math.sin(e.angle) * r * 0.75 };
+    }
+
+    // Orch-to-external edges (for edge-following packets)
+    const orchToExt = [];
+    for (let i = 0; i < orchNodes.length; i++) {
+      orchToExt.push([orchNodes[i], externals[i % externals.length]]);
+      orchToExt.push([orchNodes[i], externals[(i + 5) % externals.length]]);
+    }
+
+    // Packets — bounce between connected nodes along edges
+    const packets = [];
+    function pickRand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function spawnPacket() {
+      const r = Math.random();
+      let waypoints, color;
+      if (r < 0.3) {
+        // Agent -> nearest orch -> agent
+        const a1 = pickRand(agents);
+        const o = pickRand(orchNodes);
+        const a2 = pickRand(agents);
+        waypoints = [a1, o, a2];
+        color = a1.color;
+      } else if (r < 0.5) {
+        // Along orch ring — consecutive orch nodes
+        const start = Math.floor(Math.random() * orchNodes.length);
+        const steps = 2 + Math.floor(Math.random() * 3);
+        waypoints = [];
+        for (let s = 0; s <= steps; s++) waypoints.push(orchNodes[(start + s) % orchNodes.length]);
+        color = '#3dffc0';
+      } else if (r < 0.7) {
+        // External -> orch -> agent -> orch -> external
+        waypoints = [pickRand(externals), pickRand(orchNodes), pickRand(agents), pickRand(orchNodes), pickRand(externals)];
+        color = '#ff8c42';
+      } else if (r < 0.85) {
+        // Orch <-> external
+        waypoints = [pickRand(orchNodes), pickRand(externals)];
+        color = '#ff8c42';
+      } else {
+        // Agent -> orch -> orch -> agent
+        waypoints = [pickRand(agents), pickRand(orchNodes), pickRand(orchNodes), pickRand(agents)];
+        color = pickRand(agents).color;
+      }
+      return { waypoints, currentLeg: 0, color, progress: 0, speed: rand(0.001, 0.0025), size: rand(1.2, 2.2), trail: [] };
+    }
+    for (let i = 0; i < 36; i++) { const p = spawnPacket(); p.progress = rand(0, 0.9); packets.push(p); }
+
+    function nodePos(n) {
+      if (n.type === 'agent') return agentPos(n);
+      if (n.type === 'orch') return orchPos(n);
+      return extPos(n);
+    }
+
+    // Drawing
+    function drawGlobe() {
+      ctx.save();
+      for (let i = 0; i <= 7; i++) {
+        const lat = -Math.PI / 2 + (Math.PI / 7) * i;
+        ctx.beginPath(); let s = false;
+        for (let j = 0; j <= 72; j++) {
+          const p = project3D(lat, (TAU / 72) * j);
+          if (p.visible) { if (!s) { ctx.moveTo(p.x, p.y); s = true; } else ctx.lineTo(p.x, p.y); }
+          else s = false;
+        }
+        ctx.strokeStyle = 'rgba(61,255,192,0.09)'; ctx.lineWidth = 0.5; ctx.stroke();
+      }
+      for (let i = 0; i < 12; i++) {
+        const lon = (TAU / 12) * i;
+        ctx.beginPath(); let s = false;
+        for (let j = 0; j <= 36; j++) {
+          const p = project3D(-Math.PI / 2 + (Math.PI / 36) * j, lon);
+          if (p.visible) { if (!s) { ctx.moveTo(p.x, p.y); s = true; } else ctx.lineTo(p.x, p.y); }
+          else s = false;
+        }
+        ctx.strokeStyle = 'rgba(61,255,192,0.09)'; ctx.lineWidth = 0.5; ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(CX, CY, globeR, 0, TAU);
+      ctx.strokeStyle = 'rgba(61,255,192,0.12)'; ctx.lineWidth = 0.7; ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawEdges() {
+      ctx.save();
+      // Orch ring
+      orchEdges.forEach(([i, j]) => {
+        const pa = orchPos(orchNodes[i]), pb = orchPos(orchNodes[j]);
+        ctx.setLineDash([2, 4]); ctx.strokeStyle = 'rgba(61,255,192,0.1)'; ctx.lineWidth = 0.5;
+        ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+      // Orch to nearest agents
+      orchNodes.forEach(o => {
+        const op = orchPos(o);
+        const vis = agents.filter(a => agentPos(a).z > 0);
+        vis.map(a => ({ a, d: Math.hypot(agentPos(a).x - op.x, agentPos(a).y - op.y) }))
+          .sort((a, b) => a.d - b.d).slice(0, 2).forEach(({ a }) => {
+            const ap = agentPos(a);
+            ctx.setLineDash([2, 5]); ctx.strokeStyle = 'rgba(61,255,192,0.07)'; ctx.lineWidth = 0.4;
+            ctx.beginPath(); ctx.moveTo(op.x, op.y); ctx.lineTo(ap.x, ap.y); ctx.stroke();
+          });
+      });
+      ctx.setLineDash([]);
+      // Swarm edges
+      for (let i = 0; i < agents.length; i++) {
+        const pi = agentPos(agents[i]);
+        if (pi.z < 0) continue;
+        for (let j = i + 1; j < agents.length; j++) {
+          const pj = agentPos(agents[j]);
+          if (pj.z < 0) continue;
+          const d = Math.hypot(pi.x - pj.x, pi.y - pj.y);
+          if (d < globeR * 1.2) {
+            const alpha = Math.max(0, 0.12 - (d / (globeR * 1.2)) * 0.12);
+            ctx.strokeStyle = 'rgba(180,200,240,' + alpha + ')'; ctx.lineWidth = 0.4;
+            ctx.beginPath(); ctx.moveTo(pi.x, pi.y); ctx.lineTo(pj.x, pj.y); ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawNode(pos, node, t) {
+      const breathe = 1 + Math.sin(t * 0.0008 + node.pulsePhase) * 0.08;
+      const s = node.size * breathe;
+      let depthAlpha = 1;
+      if (node.type === 'agent' && pos.z !== undefined) {
+        depthAlpha = Math.max(0.1, (pos.z + 0.1) / 1.1);
+        if (pos.z < -0.1) return;
+      }
+      ctx.save();
+      ctx.globalAlpha = depthAlpha;
+      // Glow
+      const grad = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, s * 4);
+      grad.addColorStop(0, node.color + '25'); grad.addColorStop(1, node.color + '00');
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(pos.x, pos.y, s * 4, 0, TAU); ctx.fill();
+
+      if (node.type === 'orch') {
+        const ds = s * 1.3;
+        ctx.strokeStyle = '#3dffc045'; ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y - ds); ctx.lineTo(pos.x + ds, pos.y);
+        ctx.lineTo(pos.x, pos.y + ds); ctx.lineTo(pos.x - ds, pos.y);
+        ctx.closePath(); ctx.stroke();
+        ctx.fillStyle = '#3dffc070';
+        ctx.beginPath(); ctx.arc(pos.x, pos.y, s * 0.35, 0, TAU); ctx.fill();
+      } else if (node.type === 'external') {
+        const hs = s * 1.8;
+        ctx.strokeStyle = node.color + '60'; ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (Math.PI / 3) * i - Math.PI / 6;
+          if (i === 0) ctx.moveTo(pos.x + Math.cos(a) * hs, pos.y + Math.sin(a) * hs);
+          else ctx.lineTo(pos.x + Math.cos(a) * hs, pos.y + Math.sin(a) * hs);
+        }
+        ctx.closePath(); ctx.stroke();
+        ctx.fillStyle = node.color + '90';
+        ctx.beginPath(); ctx.arc(pos.x, pos.y, s * 0.45, 0, TAU); ctx.fill();
+      } else {
+        ctx.fillStyle = node.color;
+        ctx.beginPath(); ctx.arc(pos.x, pos.y, s * 1.2, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawPackets() {
+      packets.forEach(pkt => {
+        const totalLegs = pkt.waypoints.length - 1;
+        if (totalLegs < 1) { Object.assign(pkt, spawnPacket()); return; }
+
+        const fromNode = pkt.waypoints[pkt.currentLeg];
+        const toNode = pkt.waypoints[pkt.currentLeg + 1];
+        const fp = nodePos(fromNode);
+        const tp = nodePos(toNode);
+
+        // Skip if behind globe
+        if (fromNode.type === 'agent' && fp.z < -0.1) { pkt.progress = 1; }
+        if (toNode.type === 'agent' && tp.z < -0.1) { pkt.progress = 1; }
+
+        const t = Math.min(pkt.progress, 1);
+        const x = lerp(fp.x, tp.x, t), y = lerp(fp.y, tp.y, t);
+        pkt.trail.push({ x, y }); if (pkt.trail.length > 24) pkt.trail.shift();
+
+        ctx.save();
+        // Fading trail — drawn as tapered line segments
+        if (pkt.trail.length > 1) {
+          for (let i = 1; i < pkt.trail.length; i++) {
+            const frac = i / pkt.trail.length;
+            ctx.globalAlpha = frac * 0.5;
+            ctx.strokeStyle = pkt.color;
+            ctx.lineWidth = frac * pkt.size * 1.2;
+            ctx.beginPath();
+            ctx.moveTo(pkt.trail[i - 1].x, pkt.trail[i - 1].y);
+            ctx.lineTo(pkt.trail[i].x, pkt.trail[i].y);
+            ctx.stroke();
+          }
+        }
+        // Head glow
+        const hg = ctx.createRadialGradient(x, y, 0, x, y, pkt.size * 3);
+        hg.addColorStop(0, pkt.color + '30'); hg.addColorStop(1, pkt.color + '00');
+        ctx.globalAlpha = 0.6; ctx.fillStyle = hg;
+        ctx.beginPath(); ctx.arc(x, y, pkt.size * 3, 0, TAU); ctx.fill();
+        // Head dot
+        ctx.globalAlpha = 0.7; ctx.fillStyle = pkt.color;
+        ctx.beginPath(); ctx.arc(x, y, pkt.size, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 0.5; ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(x, y, pkt.size * 0.3, 0, TAU); ctx.fill();
+        ctx.restore();
+
+        pkt.progress += pkt.speed;
+        if (pkt.progress >= 1) {
+          pkt.progress -= 1;
+          pkt.currentLeg++;
+          if (pkt.currentLeg >= totalLegs) {
+            Object.assign(pkt, spawnPacket());
+          }
+        }
+      });
+    }
+
+    // Main loop
+    let lastTime = performance.now();
+    function frame(now) {
+      const dt = now - lastTime;
+      lastTime = now;
+      globeRotY += 0.00008 * dt;
+      agents.forEach(a => {
+        a.lon += a.lonSpeed * dt;
+        a.lat += a.latSpeed * dt;
+        if (a.lat > 1.2) { a.lat = 1.2; a.latSpeed *= -1; }
+        if (a.lat < -1.2) { a.lat = -1.2; a.latSpeed *= -1; }
+      });
+      globeR = Math.min(W, H) * 0.32;
+
+      ctx.clearRect(0, 0, W, H);
+      drawGlobe();
+      drawEdges();
+      drawPackets();
+
+      const sorted = agents.slice().sort((a, b) => agentPos(a).z - agentPos(b).z);
+      sorted.forEach(a => drawNode(agentPos(a), a, now));
+      orchNodes.forEach(o => drawNode(orchPos(o), o, now));
+      externals.forEach(e => drawNode(extPos(e), e, now));
+
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+  </script>
 
 </body>
 
