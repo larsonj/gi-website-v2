@@ -281,6 +281,149 @@ body{font-family:'DM Mono',monospace;color:var(--text)}
 .ht-when{font-size:9px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:2px}
 .ht-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#fff;text-transform:uppercase;letter-spacing:.04em}
 .ht-desc{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.5}
+/* ══════════════════════════════════════════════════════════════════════════
+   MOBILE RESPONSIVE
+   ══════════════════════════════════════════════════════════════════════════ */
+@media(max-width:768px){
+  html,body{overflow:hidden}
+  #deck{overflow:hidden}
+  .slide{overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+  /* Nav */
+  .site-nav{padding:8px 12px}
+  .nav-links{display:none}
+
+  /* Slide inner */
+  .inner{padding:56px 18px 60px;height:auto;min-height:100vh}
+
+  /* Ribbon */
+  .slide::before{font-size:8px;width:180px;top:28px;right:-48px}
+
+  /* Typography */
+  .headline{font-size:32px!important;line-height:.92}
+  .eyebrow{font-size:9px;gap:6px}
+  .eyebrow::before{width:14px}
+  .bar{width:28px;margin:10px 0}
+
+  /* Corner marks */
+  .c-tl{top:8px;left:8px;width:16px;height:16px}
+  .c-br{bottom:8px;right:8px;width:16px;height:16px}
+  .slide-ctr{right:18px;bottom:14px;font-size:9px}
+
+  /* S1 Title */
+  .s1-ghost{font-size:100px;right:-20px}
+  .s1-status{top:56px;right:18px;font-size:8px}
+  .s1-wordmark{font-size:9px}
+  .s1-product{font-size:10px}
+  .s1-title{font-size:38px}
+  .s1-sub{font-size:11px}
+  .s1-mission{padding-left:12px}
+  .s1-mission-text{font-size:12px}
+  .s1-stats{gap:12px;font-size:9px;flex-wrap:wrap}
+
+  /* S2 Why */
+  .why-cols{grid-template-columns:1fr;gap:12px}
+  .why-head{font-size:14px}
+  .why-body{font-size:11px}
+  .why-n{font-size:28px}
+
+  /* S3 Agentic Enterprise */
+  .tier-row{grid-template-columns:1fr;gap:8px}
+  .tier-lbl{text-align:left;padding-top:0;font-size:8px}
+  .principal-modes{justify-content:flex-start}
+  .human-tier{flex-direction:column;gap:8px}
+  .human-box{padding:10px}
+  .hb-title{font-size:11px}
+  .coord-layer{grid-template-columns:1fr;gap:8px}
+  .coord-item{padding:8px;border-right:none;border-bottom:1px solid rgba(61,255,192,.1);text-align:left}
+  .coord-item:last-child{border-bottom:none}
+  .swarm-tier{flex-direction:column;gap:8px}
+  .vision-tier{flex-direction:column;gap:8px}
+  .connector{font-size:8px}
+
+  /* S4 Architecture drill-down */
+  .drill-shell{grid-template-columns:1fr;gap:12px}
+  .drill-nav{flex-direction:row;flex-wrap:wrap;gap:4px}
+  .dl-btn{font-size:10px;padding:8px 10px}
+  .dl-layer-label{display:none}
+  .drill-detail{min-height:320px}
+  .layer-view{padding:16px}
+  .lv-title{font-size:11px}
+  .lv-desc{font-size:10px}
+  .flow{flex-wrap:wrap;gap:4px}
+  .flow-node{font-size:10px;padding:6px 10px}
+  .flow-arrow{font-size:12px;padding:0 3px}
+  .intel-split{grid-template-columns:1fr;gap:10px}
+  .roles-grid{grid-template-columns:1fr}
+  .mem-pipeline{max-width:100%}
+  .mem-step{padding:6px 10px}
+  .ms-name{font-size:10px}
+  .ms-tech{font-size:9px}
+
+  /* S5 Dev Lifecycle */
+  .cc-bar{flex-direction:column;gap:8px;padding:8px 12px}
+  .cc-label{border-right:none;border-bottom:1px solid var(--border);padding:0 0 6px;font-size:9px}
+  .cc-fields{flex-wrap:wrap;gap:4px}
+  .cc-field{padding:4px 8px;border-left:none;border-top:1px solid rgba(61,255,192,.1)}
+  .kb-flow{flex-direction:column;gap:0;overflow:visible}
+  .kb-stage{min-width:0}
+  .kb-stage+.kb-stage{border-left:1px solid rgba(255,255,255,.07);border-top:none}
+  .kb-sh{font-size:9px;padding:6px}
+  .kb-gate{width:auto;flex-direction:row;padding:4px 8px;gap:6px}
+  .kb-gate-line{width:auto;flex:1;height:1px}
+  .kb-gate-lbl{writing-mode:horizontal-tb;transform:none;font-size:7px}
+  .lc-benefits{flex-direction:column;gap:6px}
+  .lc-ben{font-size:9px}
+
+  /* S6 Governance */
+  .gov-shell{grid-template-columns:1fr;gap:14px}
+  .gov-tier{padding:10px 12px}
+  .gov-tier-name{font-size:12px}
+  .gov-tier-tags{gap:4px}
+  .gov-tag{font-size:8px;padding:2px 5px}
+  .nl-example{font-size:10px}
+  .trace-chain{gap:0}
+  .trace-node{font-size:10px;padding:5px 8px}
+  .ap-row{grid-template-columns:1fr;gap:6px}
+  .ap-title{font-size:10px}
+  .ap-desc{font-size:8px}
+
+  /* S7 Tech Radar */
+  .radar-shell{grid-template-columns:1fr;gap:14px}
+  .radar-svg-wrap svg{width:200px;height:200px}
+  .tl-category{flex-direction:column;gap:4px}
+  .tl-cat-label{text-align:left;width:auto;font-size:8px}
+  .tl-tags{gap:4px}
+  .tl-tag{font-size:9px;padding:2px 6px}
+
+  /* S8 R&D */
+  .rd-grid{grid-template-columns:1fr;gap:10px}
+  .rd-card{padding:14px}
+  .rd-num{font-size:28px}
+  .rd-title{font-size:13px}
+  .rd-desc{font-size:10px}
+
+  /* S9 Research Fleet */
+  .fleet-hdr{flex-direction:column;gap:8px;align-items:flex-start}
+  .fleet-stat{padding:5px 10px}
+  .fs-val{font-size:18px}
+  .fleet-tagline{border-left:none;padding-left:0;margin-left:0;font-size:10px}
+  .fleet-grid{grid-template-columns:1fr;gap:8px}
+  .rn{padding:10px}
+  .rn-title{font-size:11px}
+  .rn-desc{font-size:9px}
+
+  /* S10 Horizon */
+  .horizon-split{grid-template-columns:1fr;gap:18px}
+  .hq-text{font-size:18px}
+  .hq-sub{font-size:11px}
+  .ht-title{font-size:12px}
+  .ht-desc{font-size:9px}
+
+  /* Nav dots */
+  #nav{gap:4px}
+  .nav-dot{width:5px;height:5px}
+}
 </style>
 </head>
 <body>
@@ -819,9 +962,9 @@ document.addEventListener('keydown', e => {
     else document.exitFullscreen();
   }
 });
-let tx=0;
-document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
-document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>45)goTo(cur+(dx<0?1:-1));},{passive:true});
+let tx=0,ty=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;const dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)goTo(cur+(dx<0?1:-1));},{passive:true});
 goTo(0);
 function showLayer(id){
   document.querySelectorAll('.dl-btn').forEach(b=>b.classList.remove('on'));
