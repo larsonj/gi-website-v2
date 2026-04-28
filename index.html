@@ -5,8 +5,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Garden Insight - Sovereign Intelligence Advisory</title>
+  <link rel="stylesheet" href="css/colors_and_type.css">
   <link rel="stylesheet" href="css/style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
   <meta name="description" content="Garden Insight - Advisory services for your agentic enterprise, sovereign data insights and general technology needs.">
 
   <meta property="og:title" content="Garden Insight">
@@ -16,7 +17,6 @@
   <meta property="og:image:alt" content="Garden Insight logo">
 
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.png">
 
   <link rel="manifest" href="site.webmanifest">
@@ -25,39 +25,140 @@
 
 <body>
 
+  <nav class="site-nav">
+    <a href="/" class="nav-brand">
+      <span class="nav-brand-garden">Garden</span>
+      <span class="nav-brand-insight">Insight</span>
+    </a>
+    <div class="nav-links">
+      <a href="#capabilities" class="active">Capabilities</a>
+      <a href="pages/agent-swarm.html">The Agentic Enterprise</a>
+      <a href="presentations/sovereign-intelligence-platform/">Sovereign Platform</a>
+    </div>
+  </nav>
+
   <header class="hero">
+    <div class="hero-dotgrid"></div>
+    <div class="hero-wash"></div>
+    <div class="hero-ghost">GI</div>
     <div class="hero-inner">
       <div class="logo-wrap">
         <img src="images/Garden_Insight.png" alt="Garden Insight" class="logo">
-        <p class="subtitle">sovereign insight from your data</p>
+        <p class="subtitle">Your data. Your agents. Your control.</p>
       </div>
-      <p class="tagline">Advisory services for your agentic enterprise, sovereign data insights and general technology needs.</p>
+      <p class="tagline">Advisory services for the agentic enterprise &mdash; sovereign intelligence from your data, infrastructure, and operations.</p>
     </div>
   </header>
 
-  <section class="capabilities">
-    <h2>Capabilities</h2>
+  <section class="thesis">
+    <blockquote class="thesis-quote">
+      &ldquo;Data-flow governance, not just action governance. An Agent Clean Room governs what leaves. Auditable evidence at every decision point. The architecture forces classification and privacy compliance &mdash; policy documents alone cannot.&rdquo;
+    </blockquote>
+  </section>
+
+  <section class="capabilities" id="capabilities">
+    <div class="gi-eyebrow">WHAT WE BUILD</div>
+    <h2>THREE SURFACES.<br><em>ONE STACK.</em></h2>
+    <p class="capabilities-subtitle">Infrastructure, strategy, and engineering discipline &mdash; one sovereign stack.</p>
+    <div class="gi-eyebrow cap-grid-label">Expanding portfolio</div>
     <div class="cap-grid">
       <a href="presentations/sovereign-intelligence-platform/" class="cap-card">
+        <span class="card-counter">01</span>
+        <span class="card-eyebrow">INFRASTRUCTURE</span>
         <h3>Sovereign Intelligence Platform</h3>
-        <p>Full-stack AI infrastructure. On-premise. Under your control.</p>
-        <span class="card-cta">View Presentation &rarr;</span>
+        <p>Full-stack AI on-premise. Inference at the edge. Owning the compute converts per-token rent into amortized capital.</p>
+        <span class="card-cta">VIEW PRESENTATION &rarr;</span>
       </a>
       <a href="pages/agent-swarm.html" class="cap-card">
-        <h3>Agentic Swarm Intelligence</h3>
-        <p>Autonomous agent coordination with sovereign execution and real-time orchestration.</p>
-        <span class="card-cta">View Diagram &rarr;</span>
+        <span class="card-counter">02</span>
+        <span class="card-eyebrow">ADVISORY</span>
+        <h3>Agentic Enterprise Strategy</h3>
+        <p>A productive, secure, governable team of agents &mdash; composed from research, dev, ops and strategy classes. Mapped to your operating model.</p>
+        <span class="card-cta">VIEW DIAGRAM &rarr;</span>
       </a>
       <div class="cap-card placeholder">
+        <span class="card-counter">03</span>
+        <span class="card-eyebrow">TECHNOLOGY</span>
         <h3>Technology Insights</h3>
-        <p>Research, analysis and perspectives on emerging technology.</p>
-        <span class="card-status">Coming Soon</span>
+        <p>Tech radar, ADR practice, pragmatic engineering for teams that ship.</p>
+        <span class="card-status">COMING SOON</span>
       </div>
     </div>
   </section>
 
+  <section class="blog-feed" id="blog-feed">
+    <div class="gi-eyebrow">FROM THE BLOG</div>
+    <ul class="blog-feed-list"></ul>
+    <a href="https://jibberjabber.in" target="_blank" rel="noopener" class="blog-feed-more">Read more on the blog &rarr;</a>
+  </section>
+
+  <script>
+  (function() {
+    var section = document.querySelector('.blog-feed');
+    var list = document.querySelector('.blog-feed-list');
+    fetch('https://jibberjabber.in/index.xml')
+      .then(function(r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function(xml) {
+        var doc = new DOMParser().parseFromString(xml, 'text/xml');
+        var items = doc.querySelectorAll('item');
+        if (!items.length) { section.style.display = 'none'; return; }
+        var count = Math.min(items.length, 5);
+        for (var i = 0; i < count; i++) {
+          var title = items[i].querySelector('title').textContent;
+          var link = items[i].querySelector('link').textContent;
+          var pubDate = items[i].querySelector('pubDate');
+          var li = document.createElement('li');
+          var a = document.createElement('a');
+          a.href = link;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = title;
+          li.appendChild(a);
+          if (pubDate) {
+            var span = document.createElement('span');
+            span.className = 'blog-feed-date';
+            span.textContent = new Date(pubDate.textContent).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            li.appendChild(span);
+          }
+          list.appendChild(li);
+        }
+      })
+      .catch(function() { section.style.display = 'none'; });
+  })();
+  </script>
+
   <footer>
-    <p class="copyright">Copyright 2013-2026 by Garden Insight, Inc - all rights reserved</p>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name">Garden Insight, Inc</div>
+        <p class="footer-brand-desc"><a href="https://www.mygardeninsight.com">www.mygardeninsight.com</a></p>
+      </div>
+      <div>
+        <div class="footer-col-header">CAPABILITIES</div>
+        <div class="footer-col-links">
+          <a href="presentations/sovereign-intelligence-platform/">Sovereign Platform</a>
+          <a href="pages/agent-swarm.html">Agentic Enterprise</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-header">COMPANY</div>
+        <div class="footer-col-links">
+          <a href="pages/about.html">About</a>
+          <a href="#">North County, CA</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-header">ENGAGE</div>
+        <div class="footer-col-links">
+          <span style="font-family:var(--gi-font-ui);font-size:calc(13px * var(--ui-scale));color:var(--gi-fg-mute);line-height:1.6">Sovereign intelligence advisory. The Agentic Enterprise. Full-stack AI on your infrastructure.</span>
+          <a href="mailto:contact@mygardeninsight.com">contact@mygardeninsight.com</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2013&ndash;2026 Garden Insight, Inc &middot; All Rights Reserved</span>
+      <span>NORTH COUNTY &middot; SAN DIEGO &middot; CA</span>
+    </div>
   </footer>
 
 </body>

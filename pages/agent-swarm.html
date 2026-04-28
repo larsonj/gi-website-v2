@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Agentic Enterprise - Garden Insight</title>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -16,15 +16,23 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg)}
 body{font-family:'Rajdhani',sans-serif;color:var(--text)}
 canvas{display:block;width:100%;height:100%}
 
-.brand{position:fixed;top:12px;left:14px;z-index:200;text-decoration:none;display:flex;flex-direction:column;gap:1px;transition:opacity .3s;opacity:.85}
-.brand:hover{opacity:1}
-.brand-logo{display:flex;align-items:flex-end;gap:0;line-height:1}
-.brand-garden{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:20px;background:linear-gradient(180deg,#5a8a28,#8ec440);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.brand-tree{margin:0 -1px 1px;flex-shrink:0}
-.brand-insight{font-family:'Rajdhani',sans-serif;font-weight:300;font-size:20px;color:#b0bac8}
-.brand-sub{font-family:'Rajdhani',sans-serif;font-size:8px;font-weight:500;color:var(--accent);letter-spacing:.18em;text-transform:uppercase}
-.brand-back{font-size:8px;color:var(--muted);letter-spacing:.06em;margin-top:2px;transition:color .3s}
-.brand:hover .brand-back{color:var(--accent)}
+:root { --ui-scale: 1; }
+@media (min-width: 1800px) { :root { --ui-scale: 1.3; } }
+@media (min-width: 2400px) { :root { --ui-scale: 1.6; } }
+@media (min-width: 3200px) { :root { --ui-scale: 2.0; } }
+
+/* ── SITE NAV ── */
+.site-nav{position:fixed;top:0;left:0;right:0;z-index:300;display:flex;align-items:center;justify-content:space-between;padding:calc(12px * var(--ui-scale)) calc(24px * var(--ui-scale));background:rgba(4,7,13,.88);border-bottom:1px solid rgba(255,255,255,.06);font-family:'Orbitron',sans-serif}
+.nav-brand{display:flex;align-items:center;gap:0;text-decoration:none}
+.nav-brand-garden{font-weight:700;font-size:calc(12px * var(--ui-scale));letter-spacing:.18em;text-transform:none;color:#fff}
+.nav-brand-insight{font-weight:700;font-size:calc(12px * var(--ui-scale));letter-spacing:.18em;text-transform:none;color:var(--accent);margin-left:.4em}
+.nav-links{display:flex;gap:calc(28px * var(--ui-scale));font-family:'DM Mono',monospace;font-size:calc(10px * var(--ui-scale));letter-spacing:.18em;text-transform:uppercase}
+.nav-links a{color:var(--muted);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:#ff8c42}
+.nav-links a.active{color:var(--accent)}
+
+.domains-label{font-family:'Orbitron',sans-serif;font-weight:600;font-size:9px;color:var(--accent);letter-spacing:.22em;text-transform:uppercase;padding:0 0 8px 2px;border-bottom:1px solid rgba(61,255,192,.18);margin-bottom:8px;white-space:nowrap}
+.domains-label-hint{display:block;font-family:'Rajdhani',sans-serif;font-weight:400;font-size:8px;color:var(--muted);letter-spacing:.10em;margin-top:3px;text-transform:none}
 
 .fs-btn{position:fixed;bottom:10px;right:12px;z-index:200;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:9px;font-weight:500;letter-spacing:.1em;padding:4px 10px;cursor:pointer;transition:all .3s;text-transform:uppercase}
 .fs-btn:hover{color:var(--accent);border-color:var(--accent);background:rgba(61,255,192,0.05)}
@@ -33,7 +41,7 @@ canvas{display:block;width:100%;height:100%}
 .title-overlay h1{font-family:'Orbitron',sans-serif;font-weight:700;font-size:clamp(14px,2.2vw,28px);color:#fff;letter-spacing:.06em;margin-bottom:3px;text-transform:uppercase}
 .title-overlay p{font-family:'Rajdhani',sans-serif;font-size:9px;font-weight:500;color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
 
-.legend{position:fixed;top:10px;right:12px;z-index:100;font-family:'Rajdhani',sans-serif;font-weight:500;font-size:8px;color:var(--muted);letter-spacing:.08em;text-align:right;line-height:1.9}
+.legend{position:fixed;top:calc(52px * var(--ui-scale));right:12px;z-index:100;font-family:'Rajdhani',sans-serif;font-weight:500;font-size:8px;color:var(--muted);letter-spacing:.08em;text-align:right;line-height:1.9}
 .legend span{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:middle}
 
 /* Use-case domain buttons */
@@ -51,21 +59,17 @@ canvas{display:block;width:100%;height:100%}
 </style>
 </head>
 <body>
-<a href="../" class="brand">
-  <div class="brand-logo">
-    <span class="brand-garden">Garden</span>
-    <svg class="brand-tree" viewBox="0 0 20 30" width="14" height="20">
-      <line x1="10" y1="28" x2="10" y2="5" stroke="#5cb85c" stroke-width="1.6" stroke-linecap="round"/>
-      <line x1="10" y1="5" x2="4" y2="0" stroke="#5cb85c" stroke-width="1.3" stroke-linecap="round"/>
-      <line x1="10" y1="5" x2="16" y2="0" stroke="#5cb85c" stroke-width="1.3" stroke-linecap="round"/>
-      <line x1="10" y1="13" x2="5" y2="7" stroke="#5cb85c" stroke-width="1.1" stroke-linecap="round"/>
-      <line x1="10" y1="13" x2="15" y2="7" stroke="#5cb85c" stroke-width="1.1" stroke-linecap="round"/>
-    </svg>
-    <span class="brand-insight">nsight</span>
+<nav class="site-nav">
+  <a href="../" class="nav-brand">
+    <span class="nav-brand-garden">Garden</span>
+    <span class="nav-brand-insight">Insight</span>
+  </a>
+  <div class="nav-links">
+    <a href="../#capabilities">Capabilities</a>
+    <a href="#" class="active">The Agentic Enterprise</a>
+    <a href="../presentations/sovereign-intelligence-platform/">Sovereign Platform</a>
   </div>
-  <span class="brand-sub">Sovereign Insight From Your Data</span>
-  <span class="brand-back">&larr; back to home</span>
-</a>
+</nav>
 
 <div class="legend">
   <div><span style="background:#3dffc0"></span>RESEARCH AGENTS</div>
@@ -76,7 +80,9 @@ canvas{display:block;width:100%;height:100%}
   <div><span style="background:#ff8c42"></span>BUSINESS &amp; TECHNOLOGY DOMAINS</div>
 </div>
 
-<div class="domains" id="domains"></div>
+<div class="domains" id="domains">
+  <div class="domains-label">Click a Department<span class="domains-label-hint">to see agent activity</span></div>
+</div>
 <div class="scenario-right" id="scenarioRight"></div>
 
 <div class="title-overlay">
@@ -182,7 +188,7 @@ let scenarioWaveTimer = null;
 
 function buildDomainButtons() {
   const container = document.getElementById('domains');
-  container.innerHTML = '';
+  container.querySelectorAll('.domain-btn').forEach(b => b.remove());
   useCases.forEach(uc => {
     const btn = document.createElement('button');
     btn.className = 'domain-btn';

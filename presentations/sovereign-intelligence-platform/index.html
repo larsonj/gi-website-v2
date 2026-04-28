@@ -24,7 +24,7 @@ body{font-family:'DM Mono',monospace;color:var(--text)}
 .c-tl,.c-br{position:absolute;width:26px;height:26px;z-index:2;opacity:.35}
 .c-tl{top:18px;left:18px;border-top:1px solid var(--accent);border-left:1px solid var(--accent)}
 .c-br{bottom:18px;right:18px;border-bottom:1px solid var(--accent);border-right:1px solid var(--accent)}
-.inner{position:relative;z-index:1;padding:48px 64px;height:100%;display:flex;flex-direction:column}
+.inner{position:relative;z-index:1;padding:90px 64px 48px;height:100%;display:flex;flex-direction:column}
 .eyebrow{font-size:10px;color:var(--accent);letter-spacing:.3em;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .eyebrow::before{content:'';width:24px;height:1px;background:var(--accent);display:block}
 .headline{font-family:'Syne',sans-serif;font-weight:800;font-size:60px;line-height:.88;color:#fff;letter-spacing:-.025em}
@@ -33,8 +33,15 @@ body{font-family:'DM Mono',monospace;color:var(--text)}
 .slide-ctr{position:absolute;bottom:22px;right:64px;font-size:10px;color:var(--muted);letter-spacing:.15em;z-index:10}
 #progress{position:fixed;bottom:0;left:0;height:2px;background:var(--accent);transition:width .45s ease;z-index:100}
 #nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:100}
-.back-link{position:fixed;top:16px;left:18px;z-index:200;font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);text-decoration:none;letter-spacing:.08em;opacity:.5;transition:opacity .3s}
-.back-link:hover{opacity:1;text-decoration:underline}
+/* ── SITE NAV ── */
+.site-nav{position:fixed;top:0;left:0;right:0;z-index:300;display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:rgba(4,7,13,.88);border-bottom:1px solid rgba(255,255,255,.06);font-family:'Syne',sans-serif}
+.nav-brand{display:flex;align-items:center;gap:0;text-decoration:none}
+.nav-brand-garden{font-weight:700;font-size:12px;letter-spacing:.18em;text-transform:none;color:#fff}
+.nav-brand-insight{font-weight:700;font-size:12px;letter-spacing:.18em;text-transform:none;color:var(--accent);margin-left:.4em}
+.nav-links{display:flex;gap:28px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+.nav-links a{color:var(--muted);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:#ff8c42}
+.nav-links a.active{color:var(--accent)}
 .nav-dot{width:6px;height:6px;border-radius:50%;background:var(--muted);border:none;cursor:pointer;transition:all .3s;padding:0}
 .nav-dot.on{background:var(--accent);box-shadow:var(--glow)}
 @keyframes scan{0%{top:-2px}100%{top:100%}}
@@ -42,6 +49,9 @@ body{font-family:'DM Mono',monospace;color:var(--text)}
 .scanline::after{content:'';position:absolute;left:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(61,255,192,.07),transparent);animation:scan 10s linear infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
 .cursor{display:inline-block;width:2px;height:.85em;background:var(--accent);margin-left:3px;vertical-align:text-bottom;animation:blink 1.1s step-end infinite}
+
+/* ── PREVIEW RIBBON ── */
+.slide::before{content:'EARLY PREVIEW';position:absolute;top:38px;right:-58px;z-index:200;width:240px;text-align:center;padding:6px 0;font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:#04070d;background:#ff8c42;transform:rotate(35deg);pointer-events:none;box-shadow:0 2px 12px rgba(255,140,66,.35)}
 
 /* ── S1 TITLE ── */
 .s1-ghost{position:absolute;right:-50px;top:50%;transform:translateY(-50%);font-family:'Syne',sans-serif;font-weight:800;font-size:220px;color:rgba(61,255,192,.022);line-height:1;pointer-events:none;user-select:none;letter-spacing:-.05em}
@@ -274,7 +284,17 @@ body{font-family:'DM Mono',monospace;color:var(--text)}
 </style>
 </head>
 <body>
-<a href="../../" class="back-link">&larr; Garden Insight</a>
+<nav class="site-nav">
+  <a href="../../" class="nav-brand">
+    <span class="nav-brand-garden">Garden</span>
+    <span class="nav-brand-insight">Insight</span>
+  </a>
+  <div class="nav-links">
+    <a href="../../#capabilities">Capabilities</a>
+    <a href="../../pages/agent-swarm.html">The Agentic Enterprise</a>
+    <a href="#" class="active">Sovereign Platform</a>
+  </div>
+</nav>
 <div id="deck">
 
 <!-- ══════════════════ 01 TITLE ══════════════════ -->
@@ -625,7 +645,7 @@ body{font-family:'DM Mono',monospace;color:var(--text)}
       <div class="rd-card c1"><div class="rd-num">01</div><div class="rd-title">Agentic Memory Architecture</div><div class="rd-desc">Design and deploy a hybrid semantic + graph memory system that gives agents persistent, queryable context across sessions. Enables true multi-session reasoning, relationship tracking, and institutional memory — without starting from scratch every call.</div><div class="rd-tags"><span class="rd-tag">pgvector</span><span class="rd-tag">Apache AGE</span><span class="rd-tag">Context Assembly</span><span class="rd-tag">Graph Reasoning</span></div></div>
       <div class="rd-card c2"><div class="rd-num">02</div><div class="rd-title">Multi-Model Inference Pipeline</div><div class="rd-desc">Build a rigorous benchmark harness and model leaderboard for evaluating local models across coding, reasoning, and instruction-following tasks. Enables confident model selection, continuous evaluation, and regression detection as models evolve.</div><div class="rd-tags"><span class="rd-tag">Benchmark Harness</span><span class="rd-tag">Model Leaderboard</span><span class="rd-tag">GPU Utilization</span><span class="rd-tag">Inference Perf</span></div></div>
       <div class="rd-card c3"><div class="rd-num">03</div><div class="rd-title">Autonomous Agent Swarms</div><div class="rd-desc">Research and implement agent swarm coordination protocols: parallel task execution, inter-agent communication, self-correction loops, and human escalation gates. Builds toward fully autonomous sub-organizations with defined goals, budgets, and accountability.</div><div class="rd-tags"><span class="rd-tag">Swarm Protocols</span><span class="rd-tag">Self-Correction</span><span class="rd-tag">Governance Gates</span><span class="rd-tag">Agent Autonomy</span></div></div>
-      <div class="rd-card c4"><div class="rd-num">04</div><div class="rd-title">Civic AI &amp; Public Benefit</div><div class="rd-desc">Apply sovereign AI infrastructure to public-good use cases: real-time government meeting transcription, summarization, and analysis donated to San Diego Documenters and inewsource. A proving ground for agentic pipelines in a high-accountability domain.</div><div class="rd-tags"><span class="rd-tag">SD Documenters</span><span class="rd-tag">inewsource</span><span class="rd-tag">Transcription</span><span class="rd-tag">Open Data</span></div></div>
+      <div class="rd-card c4"><div class="rd-num">04</div><div class="rd-title">Civic AI &amp; Public Benefit</div><div class="rd-desc">Applying sovereign AI infrastructure to public-good use cases is a mission priority. Enterprise deployments are the proving ground for the stack — but the same knowledge and capabilities belong in service to social enterprise and nonprofit organizations. We endeavour to give back with the tools and knowledge that we are building.</div><div class="rd-tags"><span class="rd-tag">Social Enterprise</span><span class="rd-tag">Nonprofit</span><span class="rd-tag">Public Benefit</span><span class="rd-tag">Open Data</span></div></div>
     </div>
   </div>
   <div class="slide-ctr">08 / 10</div>
@@ -749,11 +769,12 @@ body{font-family:'DM Mono',monospace;color:var(--text)}
         <div class="hq-sub">A sovereign AI lab is not an IT project. It is an institutional capability — the ability to reason, build, and operate at machine scale, under your own authority, with your own data, on your own terms.<br><br>Garden Insight is building that capability from the ground up, one composable layer at a time.</div>
       </div>
       <div class="h-track">
-        <div class="ht-row"><div class="ht-spine"><div class="ht-dot done"></div><div class="ht-vert"></div></div><div class="ht-content"><div class="ht-when">Complete · Q1 2026</div><div class="ht-title">Compute + DNS Foundation</div><div class="ht-desc">Primary inference node online · 96 GB VRAM live · Internal DNS namespace established</div></div></div>
-        <div class="ht-row"><div class="ht-spine"><div class="ht-dot active"></div><div class="ht-vert"></div></div><div class="ht-content"><div class="ht-when">Active · Q2 2026</div><div class="ht-title">Identity, Auth &amp; Storage</div><div class="ht-desc">FreeIPA central directory · OpenBao secrets · DHCP · Atlas-Compute fully integrated</div></div></div>
-        <div class="ht-row"><div class="ht-spine"><div class="ht-dot next"></div><div class="ht-vert"></div></div><div class="ht-content"><div class="ht-when">Q2–Q3 2026</div><div class="ht-title">Platform &amp; CI/CD</div><div class="ht-desc">k3s cluster · Tekton pipelines · ArgoCD GitOps · Agentic dev workflow tooling live</div></div></div>
-        <div class="ht-row"><div class="ht-spine"><div class="ht-dot next"></div><div class="ht-vert"></div></div><div class="ht-content"><div class="ht-when">Q3 2026</div><div class="ht-title">Agentic Memory + Swarm Platform</div><div class="ht-desc">pgvector + AGE graph memory · Agent swarm tier live · Full agentic pipeline operational</div></div></div>
-        <div class="ht-row"><div class="ht-spine"><div class="ht-dot next"></div></div><div class="ht-content"><div class="ht-when">2027</div><div class="ht-title">The Agentic Enterprise</div><div class="ht-desc">Autonomous sub-organizations · 216+ GB non-cloud VRAM · Sovereign memory · Governance-forward workflows at scale</div></div></div>
+        <div class="ht-row"><div class="ht-spine"><div class="ht-dot done"></div><div class="ht-vert"></div></div><div class="ht-content"><div class="ht-when">Complete · Jan–Mar 2026</div><div class="ht-title">Compute + DNS Foundation</div><div class="ht-desc">Primary inference node online · 96 GB VRAM live · Internal DNS namespace established</div></div></div>
+        <div class="ht-row"><div class="ht-spine"><div class="ht-dot active"></div><div class="ht-vert"></div></div><div class="ht-content"><div class="ht-when">Active · Apr–May 2026</div><div class="ht-title">Identity, Auth &amp; Storage</div><div class="ht-desc">FreeIPA central directory · OpenBao secrets · DHCP · Atlas-Compute fully integrated</div></div></div>
+        <div class="ht-row"><div class="ht-spine"><div class="ht-dot next"></div><div class="ht-vert"></div></div><div class="ht-content"><div class="ht-when">May–Jun 2026</div><div class="ht-title">Platform &amp; CI/CD</div><div class="ht-desc">k3s cluster · Tekton pipelines · ArgoCD GitOps · Agentic dev workflow tooling live</div></div></div>
+        <div class="ht-row"><div class="ht-spine"><div class="ht-dot next"></div><div class="ht-vert"></div></div><div class="ht-content"><div class="ht-when">Jun 2026</div><div class="ht-title">Agentic Memory + Swarm Platform</div><div class="ht-desc">pgvector + AGE graph memory · Agent swarm tier live · Full agentic pipeline operational</div></div></div>
+        <div class="ht-row"><div class="ht-spine"><div class="ht-dot next"></div><div class="ht-vert"></div></div><div class="ht-content"><div class="ht-when">Late Jun 2026</div><div class="ht-title">The Agentic Enterprise</div><div class="ht-desc">Autonomous sub-organizations · 216+ GB non-cloud VRAM · Sovereign memory · Governance-forward workflows at scale</div></div></div>
+        <div class="ht-row"><div class="ht-spine"><div class="ht-dot next"></div></div><div class="ht-content"><div class="ht-when">Jul 2026 →</div><div class="ht-title">Classification as Architecture &middot; Precision Context Assembly &middot; Agent Clean Room</div><div class="ht-desc">Data-flow governance, not just action governance. An Agent Clean Room governs what leaves. Auditable evidence at every decision point. The architecture forces classification and privacy compliance &mdash; policy documents alone cannot.</div></div></div>
       </div>
     </div>
   </div>
